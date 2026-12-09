@@ -1,0 +1,139 @@
+# model-graveyard
+
+Finds retired and soon-to-retire LLM model IDs, and can rewrite them to the listed replacement. Four ways to use it: a CLI (scan and --fix), two MCP tools, a Claude Code hook, and a small library. No runtime dependencies. Data comes from the deprecations-rss feed (OpenAI, Anthropic, Google, Azure, Vertex, Groq, Cohere, xAI, Fireworks). A snapshot ships in the package, so everything works offline.
+
+## If you are an agent about to write a model ID
+
+Check it first. Model names from training data are often already shut down.
+
+MCP tool: check_model
+  input:  { "id": "gpt-4-turbo", "provider": "openai" }   (provider is optional)
+  output: { "status", "shutdownDate", "daysUntilShutdown", "replacements", "currentReplacement", "replacementNote", "provider", "modelId", "matched", "url", "alsoListed", "summary", "dataAsOf" }
+
+Without MCP: npx model-graveyard check gpt-4-turbo --json
+
+How to read status:
+- retired: the shutdown date has passed. Calls fail. Use currentReplacement.
+- retiring: a shutdown date is announced. Do not use it in new code. Use currentReplacement.
+- deprecated: marked deprecated, no shutdown date yet. Prefer the replacement.
+- rerouted: the provider answers requests to this ID with a newer model (reroutedTo) instead of failing them, from shutdownDate on (null: already). Calls work, but write reroutedTo so the code names the model that runs.
+- not_listed: no deprecation on record. This does NOT confirm the ID exists or is spelled correctly. It only means nobody has announced its shutdown.
+
+Use currentReplacement rather than replacements[0]. The published replacement is sometimes retired too, and currentReplacement follows the chain to one that is not.
+
+If replacementNote is not null, the replacement is not a plain ID swap. Example: gpt-5-pro has replacementNote "gpt-6.2-sol (reasoning.mode: pro) in the Responses API". Read it and change the request too.
+
+## If you are an agent asked to replace retired model IDs in existing code
+
+MCP tool: suggest_fix (read-only, never writes files)
+  input:  { "path": "src" }   or   { "text": "<file content>", "filename": "app.py" }
+          optional: "provider", "fix_within_days" (number), "include_strings" (boolean)
+  output: { "summary", "diff", "edits": [ { file, line, column, from, to, notes, modelId, provider, status } ], "skipped": [ { file, line, column, text, reason, detail, choices, note } ], "fixedText" (text input only), "written": false }
+
+Without MCP: npx model-graveyard --fix <path> --json      (same plan; add --write to apply it yourself)
+
+How to use the result:
+- "diff" is a unified diff you can apply. Each edit replaces exactly the characters of one ID at file:line:column.
+- An edit with a non-empty "notes" list is not drop-in. Apply it, then do what the note says or tell the user.
+- "skipped" is everything it found and did not change. reason is one of:
+  - multiple-replacements, no-replacement: do not pick for the user. Show "choices" and "note" and ask.
+  - unmapped-form: Bedrock, Vertex, a gateway prefix or a fine-tune. "choices" holds the base model's replacement; the platform's own ID for it has to be looked up.
+  - not-a-call: a mapping key, comparison, membership test, regex or docstring. Leave it unless the user wants that logic changed.
+  - unassigned-string: a string not set on a model field. "choices"[0] is what it would become. Read the line: if it is the model of a call, apply it; if it is a label, test input or table row, leave it. include_strings: true puts these in the diff.
+  - not-due: the model still works. fix_within_days includes it.
+  - unwritable: the file is not valid UTF-8.
+
+## MCP server setup
+
+Command: npx -y model-graveyard mcp
+Transport: stdio. Two tools: check_model and suggest_fix.
+
+Claude Code: claude mcp add model-graveyard -- npx -y model-graveyard mcp
+
+JSON config:
+{ "mcpServers": { "model-graveyard": { "command": "npx", "args": ["-y", "model-graveyard", "mcp"] } } }
+
+## CLI
+
+npx model-graveyard [paths...]         scan files and directories, default "."
+npx model-graveyard --fix [paths...]   print a unified diff that replaces retired IDs (stdout: the diff, stderr: the summary). Writes nothing
+npx model-graveyard --fix --write      apply it
+npx model-graveyard check <id...>      look up IDs
+npx model-graveyard mcp                run the MCP server
+npx model-graveyard install-hook       add the Claude Code hook to .claude/settings.json (--global for ~/.claude/settings.json)
+
+Flags:
+--json                  machine-readable output
+--fail-within <days>    also exit 1 when something shuts down within N days (off by default: only retired models fail; models within 30 days are warnings)
+--fix                   diff only. Fixes IDs with exactly one listed replacement that are set on a model field (model="...", "model": "...", MODEL = "...", models = [...], GenerativeModel("..."), openai("..."), "--model", "...") or are values in a config file
+--write                 with --fix: change the files
+--fix-strings           with --fix: also change IDs in other strings (list items on their own line, positional arguments, return values)
+--fix-within <days>     with --fix: also fix models that shut down within N days (default: only retired ones)
+--provider <list>       comma-separated providers, or "all" (default: all except Azure and Google Vertex)
+--ext <list>            file extensions to scan, replaces the default list
+--no-gitignore          also scan files that .gitignore excludes
+--offline               no network, use the cache or bundled snapshot
+--today <YYYY-MM-DD>    evaluate as of a date
+--no-color              plain output (automatic when piped, or with NO_COLOR=1)
+
+Exit codes: 0 clean, 1 retired or retiring within the window, 2 usage or runtime error.
+With --fix: 0 when no retired ID is left in the code, 1 when some were left for a person, 2 on error.
+
+Fix JSON shape (--fix --json):
+{ "today", "feed", "written", "filesWritten", "writeFailures", "summary": { "filesScanned", "files", "edits", "review", "leftRetired", "unassignedStrings", "notDue", "skipped" }, "edits", "skipped", "diff" }
+
+Scan JSON shape:
+{ "today", "feed": { "origin", "refresh", "fetchedAt", "models" }, "summary": { "filesScanned", "retired", "retiring", "deprecated", "rerouted", "locations" }, "failed", "models": [ { "modelId", "provider", "status", "shutdownDate", "daysUntilShutdown", "replacements", "currentReplacement", "reroutedTo", "url", "locations": [ { "file", "line", "column", "text" } ] } ] }
+
+Check JSON shape (check <id...> --json):
+{ "today", "feed": { "origin", "refresh", "fetchedAt", "models" }, "results": [ CheckResult, one per ID, in the order given ] }
+
+feed.origin is "live", "cache" or "bundled". feed.refresh is "fresh", "cached", "offline", "timeout", "failed" or "backoff".
+
+To silence one line, put model-graveyard-ignore in a comment on that line.
+
+## Claude Code hook
+
+npx model-graveyard install-hook
+Adds a PreToolUse hook (matcher Write|Edit|MultiEdit|NotebookEdit, command chosen by install-hook: a direct node call to the installed CLI, or a pinned npx call when run via npx). When an edit contains a retired or retiring model ID, Claude gets a note with the replacement. It never blocks an edit, makes no network request, and exits 0 on any error.
+
+## Library
+
+import { loadFeed, bundledFeed, checkModel, scanText, scanFileText, scanPaths, groupFindings, exitCode } from 'model-graveyard';
+
+const feed = await loadFeed();              // async. Refreshed feed, falls back to the bundled snapshot, never throws, waits 1.5s at most
+const feed2 = bundledFeed();                // sync, no network
+checkModel(feed, 'gpt-4-turbo');            // CheckResult
+checkModel(feed, 'gpt-5', { providers: ['azure'], today: '2027-01-01' });
+scanText(sourceString, feed);               // Finding[]: { text, line, column, result: CheckResult }. Lenient: bare IDs count
+scanFileText('app.py', sourceString, feed); // Finding[], with the rules for that file type (use this for source code)
+scanPaths(['src'], feed);                   // sync. { today, filesScanned, findings: FileFinding[] }, FileFinding = Finding + { file }
+groupFindings(report.findings);             // one entry per model: { modelId, provider, status, shutdownDate, currentReplacement, locations: [{ file, line, column, text }] }
+exitCode(groupFindings(report.findings)); // 1 if anything is already retired, else 0. Pass a day count as 2nd arg to also fail on shutdowns within N days
+
+fixFileText('app.py', sourceString, feed);  // { output, edits, skipped }. Options: scan options plus fixWithinDays, strings
+fixPaths(['src'], feed);                    // sync, reads only. { today, filesScanned, edits, skipped, files, diff }
+writeFixes(plan);                           // writes the plan from fixPaths. { written, failed }
+
+The feed argument always comes first after the subject: checkModel(feed, id), scanText(text, feed), scanPaths(paths, feed).
+checkModel, scanText, scanFileText, scanPaths are synchronous. Only loadFeed is async.
+
+CheckResult fields: id, status, matched ("exact" | "normalized" | "alias" | null), modelId, provider, shutdownDate (YYYY-MM-DD or null), daysUntilShutdown (negative once retired, null without a date), replacements (string[]), currentReplacement (string or null), replacementNote (string or null: the provider's wording when the replacement is more than an ID swap), reroutedTo (string or null: the model that answers requests when status is "rerouted"), url, alsoListed.
+
+Works from ESM (import) and CommonJS (require). Node 20 or newer.
+
+## Things to know
+
+- --fix keeps the way an ID was written: quotes, Google's models/ prefix, and the provider's own name as a prefix (openai/gpt-4-turbo becomes openai/gpt-5.6-sol). It keeps line endings, a BOM and the file mode, and a second run changes nothing.
+- --fix never chooses between several replacements and never invents one. Those are listed for a person.
+- A replacement is a different model. A swap with no note can still change behavior, limits or price. Run the tests after applying a fix.
+- Azure and Google Vertex are off by default. They list the same IDs as OpenAI and Anthropic with different dates. Pass provider "azure" or "vertex" when the code targets those platforms. When an ID is only listed there, the result is not_listed with the reseller entries in alsoListed.
+- checkModel matches case-insensitively. The scanner is stricter: it skips IDs with capitals ("GPT-4" is prose). These spellings resolve to the base ID: models/gemini-2.0-flash, openai/gpt-4-turbo, us.anthropic.claude-3-haiku-20240307-v1:0, claude-3-5-sonnet@20240620, ft:gpt-3.5-turbo-0125:org::id.
+- Undated Anthropic aliases (claude-sonnet-4-5, claude-3-5-sonnet-latest) resolve to the dated snapshot. matched is "alias" in that case.
+- OpenRouter-style Claude IDs with a dot (anthropic/claude-3.5-sonnet) resolve too.
+- Groq and Fireworks entries only match the ID as that host writes it, or behind the host's own prefix (groq/llama3-70b-8192). The same weights on another host are not flagged.
+- The scanner reports IDs your code would send, not mentions. In source code the ID has to be a string literal. Comments, prose inside strings, startsWith("gpt-4") checks, regexes, and links to docs pages are skipped. In YAML, TOML, .env, Dockerfile and shell files a bare value (model: gpt-4) counts. In notebooks only code cells are read.
+- Skipped when walking a directory: node_modules, .git, build output, lockfiles, minified files, files over 2 MB, and anything in .gitignore. A path that names a file is always scanned.
+- Markdown files are not scanned unless you pass --ext md or name the file.
+- Word-like IDs (command, whisper, ada, o1) are only reported when quoted alone on a line that mentions "model" or "engine".
+- The feed refreshes at most every 12 hours and is cached in ~/.cache/model-graveyard. The refresh waits 1.5 seconds at most, then falls back. The last line of CLI output says which data was used. Set MODEL_GRAVEYARD_OFFLINE=1 to disable the refresh, MODEL_GRAVEYARD_CACHE_DIR to move the cache. MODEL_GRAVEYARD_FEED_URL points the refresh at a mirror.

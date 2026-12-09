@@ -1,0 +1,71 @@
+{
+  "name": "model-graveyard",
+  "version": "0.1.0",
+  "description": "Find retired and soon-to-retire LLM model IDs in your code. CLI scanner plus an MCP tool so agents can check a model before writing it.",
+  "keywords": [
+    "llm",
+    "model",
+    "deprecation",
+    "openai",
+    "anthropic",
+    "gemini",
+    "mcp",
+    "claude-code",
+    "hook",
+    "cli",
+    "lint"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/esbuilds/model-graveyard.git"
+  },
+  "homepage": "https://github.com/esbuilds/model-graveyard#readme",
+  "bugs": {
+    "url": "https://github.com/esbuilds/model-graveyard/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "model-graveyard": "dist/cli.js"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "data/UPSTREAM-LICENSE",
+    "llms.txt",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsup",
+    "typecheck": "tsc --noEmit",
+    "pretest": "npm run build",
+    "prepack": "npm run build",
+    "test": "vitest run",
+    "update-snapshot": "npm run build && node scripts/update-snapshot.mjs"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@types/node": "^20.17.0",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0"
+  }
+}

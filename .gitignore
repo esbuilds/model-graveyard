@@ -1,0 +1,26 @@
+# Dependencies and build output (CI and `npm pack` rebuild dist)
+node_modules/
+dist/
+coverage/
+
+# Packed tarballs and local snapshots
+*.tgz
+snapshots/
+.tmp/
+
+# Editor and OS noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Secrets and local env
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Fixtures that must stay tracked even though their path contains node_modules
+!test/fixtures/**/node_modules/
+!test/fixtures/**/node_modules/**

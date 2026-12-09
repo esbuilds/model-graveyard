@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model ID census: 286 popular AI repos, December 2026</title>
+<meta name="description" content="We scanned 286 popular open source repos that use the OpenAI, Anthropic or Google GenAI SDKs for model IDs that are shut down or about to be.">
+<style>
+  :root {
+    --bg: #fbfaf7; --surface: #ffffff; --ink: #1c1b19; --muted: #66635c; --rule: #e4e1d9;
+    --bar: #2f5d8a; --bar-soft: #c9d8e6; --code-bg: #f1efe9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #151514; --surface: #1e1e1c; --ink: #ecebe6; --muted: #a09d94; --rule: #33322e; --bar: #7fa9d1; --bar-soft: #2c3b4a; --code-bg: #262624; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 56px 22px 80px; }
+  h1 { font-size: 2.1rem; line-height: 1.15; margin: 0 0 14px; letter-spacing: -0.01em; }
+  h2 { font-size: 1.3rem; margin: 54px 0 8px; }
+  p { margin: 0 0 14px; }
+  .lede { font-size: 1.15rem; color: var(--muted); max-width: 44em; }
+  .muted { color: var(--muted); font-size: 0.92rem; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+  code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 30px 0 8px; }
+  .tile { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 18px 18px 16px; }
+  .tile .num { font-size: 2.3rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+  .tile .of { font-size: 1rem; font-weight: 500; color: var(--muted); }
+  .tile .what { margin-top: 10px; font-size: 0.95rem; }
+  .bars { margin: 16px 0 6px; border-top: 1px solid var(--rule); }
+  .row { display: grid; grid-template-columns: minmax(150px, 250px) 1fr 3.2em; align-items: center; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--rule); }
+  .row .label { font-size: 0.93rem; overflow-wrap: anywhere; }
+  .row .label small { color: var(--muted); display: block; font-size: 0.8rem; }
+  .row .track { height: 14px; }
+  .row .fill { height: 14px; background: var(--bar); border-radius: 0 4px 4px 0; min-width: 2px; }
+  .row .val { text-align: right; font-variant-numeric: tabular-nums; font-size: 0.93rem; }
+  .row:hover { background: var(--surface); }
+  .cta { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 22px; margin: 54px 0 0; }
+  .cta pre { background: var(--code-bg); padding: 14px 16px; border-radius: 8px; font-size: 1.05rem; margin: 12px 0; overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 0.93rem; }
+  th, td { text-align: left; padding: 7px 10px 7px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; padding-right: 0; }
+  footer { margin-top: 48px; color: var(--muted); font-size: 0.88rem; }
+  @media (max-width: 560px) { .row { grid-template-columns: 1fr 3.2em; } .row .track { grid-column: 1 / -1; order: 3; } h1 { font-size: 1.7rem; } }
+</style>
+</head>
+<body>
+<main>
+  <p class="muted">Model ID census, scanned 9 December 2026</p>
+  <h1>44 of 286 popular AI repos hardcode a model OpenAI turns off on Friday</h1>
+  <p class="lede">On 11 December 2026 OpenAI shuts down gpt-5, gpt-5-mini, gpt-5-nano, gpt-5-pro, o3 and o3-pro in the API. We scanned 286 popular open source projects that depend on the OpenAI, Anthropic or Google GenAI SDKs to see how many still reference those IDs, and how many reference models that are already gone.</p>
+
+  <div class="tiles">
+    <div class="tile"><div class="num">192 <span class="of">of 286</span></div><div class="what">repos contain an ID that shuts down this Friday (67%), counting tests and model catalogs</div></div>
+    <div class="tile"><div class="num">44</div><div class="what">of them hardcode one as a default or a direct call, confirmed by reading the line. 18 are in shipped code, 26 in examples and scripts</div></div>
+    <div class="tile"><div class="num">248 <span class="of">of 286</span></div><div class="what">repos contain an ID that has already been shut down (87%)</div></div>
+    <div class="tile"><div class="num">67</div><div class="what">repos ship a default or hardcoded call to an already retired ID outside tests and examples, confirmed by reading the line</div></div>
+  </div>
+  <p class="muted">The large numbers count any reference the scanner found in source or config: tests, model catalogs and examples included. The small numbers are a floor. They count only repos where a person read the flagged line and saw a default or a call. Only 26 of the 286 repos came back with nothing.</p>
+
+  <h2>Which Friday IDs show up most</h2>
+  <p class="muted">Repos (of 286) that contain each ID. All six families and their dated snapshots shut down on 2026-12-11.</p>
+  <div class="bars" role="table" aria-label="Repos containing each ID that shuts down on 2026-12-11">
+    <div class="row" title="gpt-5: 171 repos"><div class="label"><code>gpt-5</code><small>dated snapshot: 49</small></div><div class="track"><div class="fill" style="width:100%"></div></div><div class="val">171</div></div>
+    <div class="row" title="gpt-5-mini: 141 repos"><div class="label"><code>gpt-5-mini</code><small>dated snapshot: 48</small></div><div class="track"><div class="fill" style="width:82.5%"></div></div><div class="val">141</div></div>
+    <div class="row" title="gpt-5-nano: 109 repos"><div class="label"><code>gpt-5-nano</code><small>dated snapshot: 40</small></div><div class="track"><div class="fill" style="width:63.7%"></div></div><div class="val">109</div></div>
+    <div class="row" title="o3: 68 repos"><div class="label"><code>o3</code><small>dated snapshot: 36</small></div><div class="track"><div class="fill" style="width:39.8%"></div></div><div class="val">68</div></div>
+    <div class="row" title="o3-pro: 60 repos"><div class="label"><code>o3-pro</code><small>dated snapshot: 26</small></div><div class="track"><div class="fill" style="width:35.1%"></div></div><div class="val">60</div></div>
+    <div class="row" title="gpt-5-pro: 60 repos"><div class="label"><code>gpt-5-pro</code><small>dated snapshot: 26</small></div><div class="track"><div class="fill" style="width:35.1%"></div></div><div class="val">60</div></div>
+  </div>
+
+  <h2>Where the references live</h2>
+  <p>The scanner found 121,167 flagged locations across 1.23 million files, not counting the rerouted Gemini IDs below. Most are not production calls. Sorting them by file path:</p>
+  <div class="bars" role="table" aria-label="Flagged locations by kind of file">
+    <div class="row" title="Tests, fixtures, recordings, evals: 78,742 locations"><div class="label">Tests, fixtures, recordings, evals</div><div class="track"><div class="fill" style="width:100%"></div></div><div class="val">65%</div></div>
+    <div class="row" title="Model lists, catalogs, price tables: 32,591 locations"><div class="label">Model lists, catalogs, price tables</div><div class="track"><div class="fill" style="width:41.4%"></div></div><div class="val">27%</div></div>
+    <div class="row" title="Other source and config: 5,689 locations"><div class="label">Other source and config</div><div class="track"><div class="fill" style="width:7.2%"></div></div><div class="val">5%</div></div>
+    <div class="row" title="Docs, examples, notebooks: 4,145 locations"><div class="label">Docs, examples, notebooks</div><div class="track"><div class="fill" style="width:5.3%"></div></div><div class="val">3%</div></div>
+  </div>
+  <p class="muted">A catalog entry breaks only for the user who picks that model. A default breaks for everyone who did not override it. That is why the hand-confirmed counts above matter more than the raw ones.</p>
+
+  <h2>The most common dead IDs</h2>
+  <p class="muted">Repos (of 286) that contain each ID, with the date the provider shut it down.</p>
+  <div class="bars" role="table" aria-label="Most common already retired IDs">
+    <div class="row" title="gpt-4: 166 repos"><div class="label"><code>gpt-4</code><small>OpenAI, 2026-10-23</small></div><div class="track"><div class="fill" style="width:100%"></div></div><div class="val">166</div></div>
+    <div class="row" title="claude-sonnet-4-5-20250929: 148 repos"><div class="label"><code>claude-sonnet-4-5-20250929</code><small>Anthropic, 2026-11-30</small></div><div class="track"><div class="fill" style="width:89.2%"></div></div><div class="val">148</div></div>
+    <div class="row" title="claude-sonnet-4-20250514: 138 repos"><div class="label"><code>claude-sonnet-4-20250514</code><small>Anthropic, 2026-06-15</small></div><div class="track"><div class="fill" style="width:83.1%"></div></div><div class="val">138</div></div>
+    <div class="row" title="claude-3-5-sonnet-20241022: 131 repos"><div class="label"><code>claude-3-5-sonnet-20241022</code><small>Anthropic, 2025-10-28</small></div><div class="track"><div class="fill" style="width:78.9%"></div></div><div class="val">131</div></div>
+    <div class="row" title="gpt-3.5-turbo: 129 repos"><div class="label"><code>gpt-3.5-turbo</code><small>OpenAI, 2026-10-23</small></div><div class="track"><div class="fill" style="width:77.7%"></div></div><div class="val">129</div></div>
+    <div class="row" title="o4-mini: 117 repos"><div class="label"><code>o4-mini</code><small>OpenAI, 2026-10-23</small></div><div class="track"><div class="fill" style="width:70.5%"></div></div><div class="val">117</div></div>
+    <div class="row" title="o3-mini: 112 repos"><div class="label"><code>o3-mini</code><small>OpenAI, 2026-10-23</small></div><div class="track"><div class="fill" style="width:67.5%"></div></div><div class="val">112</div></div>
+    <div class="row" title="gemini-2.0-flash: 105 repos"><div class="label"><code>gemini-2.0-flash</code><small>Google, 2026-06-01</small></div><div class="track"><div class="fill" style="width:63.3%"></div></div><div class="val">105</div></div>
+    <div class="row" title="claude-3-haiku-20240307: 104 repos"><div class="label"><code>claude-3-haiku-20240307</code><small>Anthropic, 2026-04-20</small></div><div class="track"><div class="fill" style="width:62.7%"></div></div><div class="val">104</div></div>
+    <div class="row" title="claude-opus-4-20250514: 102 repos"><div class="label"><code>claude-opus-4-20250514</code><small>Anthropic, 2026-06-15</small></div><div class="track"><div class="fill" style="width:61.4%"></div></div><div class="val">102</div></div>
+  </div>
+  <p class="muted">Alias spellings count toward the dated ID, so <code>claude-sonnet-4-5</code> and <code>anthropic/claude-sonnet-4.5</code> are in the claude-sonnet-4-5-20250929 row. Not shown: six Gemini IDs that Google now routes to a newer model instead of failing, among them <code>gemini-2.5-flash</code> (149 repos) and <code>gemini-2.5-pro</code> (143). Calls to them still return an answer, from a different model at a different price. The scanner lists them separately as rerouted.</p>
+
+  <h2>By provider</h2>
+  <p class="muted">Repos (of 286) that contain at least one already retired ID from each provider.</p>
+  <div class="bars" role="table" aria-label="Repos with a retired ID, by provider">
+    <div class="row" title="OpenAI: 221 repos"><div class="label">OpenAI</div><div class="track"><div class="fill" style="width:100%"></div></div><div class="val">221</div></div>
+    <div class="row" title="Anthropic: 205 repos"><div class="label">Anthropic</div><div class="track"><div class="fill" style="width:92.8%"></div></div><div class="val">205</div></div>
+    <div class="row" title="Google: 166 repos"><div class="label">Google</div><div class="track"><div class="fill" style="width:75.1%"></div></div><div class="val">166</div></div>
+    <div class="row" title="Groq: 103 repos"><div class="label">Groq</div><div class="track"><div class="fill" style="width:46.6%"></div></div><div class="val">103</div></div>
+    <div class="row" title="xAI: 81 repos"><div class="label">xAI</div><div class="track"><div class="fill" style="width:36.7%"></div></div><div class="val">81</div></div>
+    <div class="row" title="Fireworks AI: 34 repos"><div class="label">Fireworks AI</div><div class="track"><div class="fill" style="width:15.4%"></div></div><div class="val">34</div></div>
+    <div class="row" title="Cohere: 25 repos"><div class="label">Cohere</div><div class="track"><div class="fill" style="width:11.3%"></div></div><div class="val">25</div></div>
+  </div>
+
+  <h2>What shuts down next</h2>
+  <p class="muted">Repos (of 286) that contain an ID with each announced shutdown date. Friday is the largest single date on the calendar.</p>
+  <div class="bars" role="table" aria-label="Repos with an ID shutting down, by date">
+    <div class="row" title="2026-12-11: 192 repos"><div class="label">11 Dec 2026<small>OpenAI gpt-5 family, o3, o3-pro</small></div><div class="track"><div class="fill" style="width:100%"></div></div><div class="val">192</div></div>
+    <div class="row" title="2026-12-18: 45 repos"><div class="label">18 Dec 2026</div><div class="track"><div class="fill" style="width:23.4%"></div></div><div class="val">45</div></div>
+    <div class="row" title="2027-01-06: 84 repos"><div class="label">6 Jan 2027</div><div class="track"><div class="fill" style="width:43.8%"></div></div><div class="val">84</div></div>
+    <div class="row" title="2027-01-14: 96 repos"><div class="label">14 Jan 2027</div><div class="track"><div class="fill" style="width:50%"></div></div><div class="val">96</div></div>
+    <div class="row" title="2027-01-20: 47 repos"><div class="label">20 Jan 2027</div><div class="track"><div class="fill" style="width:24.5%"></div></div><div class="val">47</div></div>
+    <div class="row" title="2027-01-22: 115 repos"><div class="label">22 Jan 2027<small>claude-opus-4-5</small></div><div class="track"><div class="fill" style="width:59.9%"></div></div><div class="val">115</div></div>
+    <div class="row" title="2027-02-10: 68 repos"><div class="label">10 Feb 2027</div><div class="track"><div class="fill" style="width:35.4%"></div></div><div class="val">68</div></div>
+    <div class="row" title="2027-02-26: 104 repos"><div class="label">26 Feb 2027</div><div class="track"><div class="fill" style="width:54.2%"></div></div><div class="val">104</div></div>
+    <div class="row" title="2027-03-15: 68 repos"><div class="label">15 Mar 2027</div><div class="track"><div class="fill" style="width:35.4%"></div></div><div class="val">68</div></div>
+    <div class="row" title="2027-04-01: 128 repos"><div class="label">1 Apr 2027<small>gpt-5.1, gpt-5.4-nano, gpt-5.3-codex</small></div><div class="track"><div class="fill" style="width:66.7%"></div></div><div class="val">128</div></div>
+  </div>
+  <p class="muted">Dates after April 2027, and dates with fewer than 20 repos, are left out here. They are in the data file.</p>
+
+  <h2>How accurate is the scanner</h2>
+  <p>We drew 60 findings at random, one from each of 60 repos, and read every flagged line. Then we fixed what we found and scanned all 286 repos again, at the same commits.</p>
+  <table>
+    <thead><tr><th>What the line was</th><th class="n">First run</th><th class="n">After the fix</th></tr></thead>
+    <tbody>
+      <tr><td>Test, fixture or recording</td><td class="n">29</td><td class="n">29</td></tr>
+      <tr><td>Real call, default or config value</td><td class="n">16</td><td class="n">16</td></tr>
+      <tr><td>Model list or catalog</td><td class="n">10</td><td class="n">10</td></tr>
+      <tr><td>Not a reference</td><td class="n">5</td><td class="n">1</td></tr>
+    </tbody>
+  </table>
+  <p>The first run had 5 misses in 60: IDs quoted in docstrings or description text, and one Azure deployment name. After the fix only the Azure name is left, because Azure lets you name a deployment after an OpenAI model.</p>
+  <p>Short IDs were the weak spot. <code>gpt-5</code> and <code>o3</code> are also prefixes of newer names, and people write them in prose. We read one Friday finding in each of 102 repos, outside tests, docs and catalogs, and 34 were not references: 14 prefix checks such as <code>startswith(("o1", "o3", "gpt-5"))</code> and 20 help texts, docstrings or issue templates. The rerun drops 26 of the 34. What remains are plain lists of prefixes such as <code>["o", "gpt-5"]</code>, which read the same as a list of models. No line that a person had confirmed as a call or a default dropped out.</p>
+  <p>The first run also called <code>gemini-2.5-pro</code> and <code>gemini-2.5-flash</code> retired, when Google reroutes them. The tool now reports those as rerouted, and every number on this page is from the corrected run.</p>
+
+  <h2>How the sample was built</h2>
+  <p>GitHub repository search on 9 December 2026 for 15 topics (openai, anthropic, claude, gemini, llm, ai-agents, rag, mcp and others), limited to repos with 1,000 or more stars and a push in the last 12 months. The 600 most starred were shallow-cloned. 286 of them list an official OpenAI, Anthropic or Google GenAI SDK in a dependency manifest, and those are the sample. The least starred has 10,362 stars. No search used a model ID, so the sample is not tilted toward repos that contain old ones.</p>
+  <p>Each repo was scanned with <code>model-graveyard --offline</code> against the data snapshot bundled with the tool, dated 2026-12-05. Full method, the per-repo data and every hand-review decision are in the files next to this page: <a href="METHODOLOGY.md">METHODOLOGY.md</a>, <a href="data.csv">data.csv</a>, <a href="data.json">data.json</a>, <a href="review.json">review.json</a>.</p>
+
+  <div class="cta">
+    <strong>Check your own code</strong>
+    <pre>npx model-graveyard .</pre>
+    <p style="margin:0">It lists every retired model ID in your project and every one with a shutdown date, with the file, the line and the replacement to use. Nothing to install or configure, and no API key. It exits 1 when your code calls a model that is already gone, so it can run in CI. <code>--fix</code> prints the diff that swaps in the replacements.</p>
+    <p style="margin:0.6em 0 0">Source, docs and the MCP tool: <a href="https://github.com/esbuilds/model-graveyard">github.com/esbuilds/model-graveyard</a></p>
+  </div>
+
+  <footer>
+    <p>Results are shown in aggregate on purpose. Model IDs go stale in every codebase, and most of these projects are maintained by volunteers. Repository names appear only in the data file, so the numbers can be checked.</p>
+    <p>Shutdown dates come from the providers' deprecation pages by way of the deprecations-rss feed. The OpenAI, Anthropic and Google dates named on this page were checked against the providers' own pages on 9 December 2026.</p>
+  </footer>
+</main>
+</body>
+</html>

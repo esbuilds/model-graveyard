@@ -1,0 +1,142 @@
+import { describe, expect, it } from 'vitest';
+import { bundledFeed, checkModel, idVariants, normalizeFeed } from '../src/index';
+
+// Every test runs against the real bundled feed snapshot, pinned to one date.
+const feed = bundledFeed();
+const today = '2026-12-05';
+const check = (id: string, providers?: string[]) => checkModel(feed, id, { today, providers });
+
+describe('bundled feed', () => {
+  it('holds the real feed with junk rows removed', () => {
+    expect(feed.origin).toBe('bundled');
+    expect(feed.entries.length).toBeGreaterThan(400);
+    for (const e of feed.entries) expect(e.id).not.toMatch(/[\s,]/);
+    expect(feed.index.has('agent builder')).toBe(false);
+    const providers = new Set(feed.entries.map((e) => e.provider));
+    for (const p of ['OpenAI', 'Anthropic', 'Google']) expect(providers.has(p)).toBe(true);
+  });
+
+  it('turns empty shutdown dates into null', () => {
+    const cohere = feed.index.get('command-r')?.[0];
+    expect(cohere?.shutdownDate).toBeNull();
+  });
+});
+
+describe('checkModel', () => {
+  it('reports a retired OpenAI model with its replacement', () => {
+    const r = check('gpt-4-turbo');
+    expect(r).toMatchObject({
+      status: 'retired',
+      matched: 'exact',
+      provider: 'OpenAI',
+      shutdownDate: '2026-10-23',
+      daysUntilShutdown: -43,
+      replacements: ['gpt-5.6-sol'],
+    });
+  });
+
+  it('reports a model with a future shutdown date as retiring', () => {
+    const r = check('gpt-5');
+    expect(r).toMatchObject({ status: 'retiring', provider: 'OpenAI', shutdownDate: '2026-12-11', daysUntilShutdown: 6 });
+    expect(r.currentReplacement).toBe('gpt-6.2-sol');
+  });
+
+  it('flips to retired once the date arrives', () => {
+    expect(checkModel(feed, 'gpt-5', { today: '2026-12-11' }).status).toBe('retired');
+    expect(checkModel(feed, 'gpt-5', { today: '2026-12-10' }).status).toBe('retiring');
+  });
+
+  it('prefers the first-party listing and keeps Azure out unless asked', () => {
+    const r = check('gpt-5');
+    expect(r.provider).toBe('OpenAI');
+    expect(r.alsoListed).toContainEqual(expect.objectContaining({ provider: 'Azure', shutdownDate: '2027-02-09' }));
+    expect(check('gpt-5', ['azure'])).toMatchObject({ provider: 'Azure', shutdownDate: '2027-02-09' });
+  });
+
+  it('does not flag an ID that only a reseller lists', () => {
+    const r = check('gpt-4o');
+    expect(r.status).toBe('not_listed');
+    expect(r.alsoListed.map((o) => o.provider)).toEqual(['Azure']);
+    expect(check('gpt-4o', ['all']).provider).toBe('Azure');
+  });
+
+  it('returns not_listed for unknown and current IDs', () => {
+    expect(check('claude-opus-5-5').status).toBe('not_listed');
+    expect(check('definitely-not-a-model').status).toBe('not_listed');
+  });
+
+  it('is case-insensitive', () => {
+    expect(check('GPT-4-Turbo').status).toBe('retired');
+  });
+
+  it('follows the replacement chain past retired replacements', () => {
+    const r = check('text-davinci-003');
+    expect(r.status).toBe('retired');
+    expect(r.replacements).toEqual(['gpt-3.5-turbo-instruct']);
+    // gpt-3.5-turbo-instruct was itself shut down on 2026-09-28.
+    expect(check('gpt-3.5-turbo-instruct').status).toBe('retired');
+    expect(r.currentReplacement).not.toBe('gpt-3.5-turbo-instruct');
+    expect(check(r.currentReplacement!).status).not.toBe('retired');
+  });
+
+  it('marks dateless deprecations as deprecated', () => {
+    expect(check('command-r')).toMatchObject({ status: 'deprecated', provider: 'Cohere', shutdownDate: null, daysUntilShutdown: null });
+  });
+
+  it('finds gemini-1.5-flash through the supplement', () => {
+    expect(check('gemini-1.5-flash')).toMatchObject({ status: 'retired', provider: 'Google', shutdownDate: '2025-09-29' });
+  });
+});
+
+describe('ID normalization', () => {
+  it('strips gateway prefixes', () => {
+    expect(check('models/gemini-2.0-flash')).toMatchObject({ status: 'retired', matched: 'normalized', modelId: 'gemini-2.0-flash' });
+    expect(check('openai/gpt-4-turbo')).toMatchObject({ status: 'retired', matched: 'normalized' });
+    expect(check('openrouter/openai/gpt-4-turbo').modelId).toBe('gpt-4-turbo');
+  });
+
+  it('keeps provider IDs that contain slashes intact', () => {
+    expect(check('meta-llama/llama-4-scout-17b-16e-instruct')).toMatchObject({ matched: 'exact', provider: 'Groq' });
+    expect(check('accounts/fireworks/models/gpt-oss-120b')).toMatchObject({ matched: 'exact', provider: 'Fireworks AI' });
+  });
+
+  it('reads Bedrock and Vertex spellings of Anthropic IDs', () => {
+    expect(check('us.anthropic.claude-3-haiku-20240307-v1:0')).toMatchObject({
+      status: 'retired',
+      modelId: 'claude-3-haiku-20240307',
+      matched: 'normalized',
+    });
+    expect(check('claude-3-5-sonnet@20240620').modelId).toBe('claude-3-5-sonnet-20240620');
+  });
+
+  it('reads fine-tune IDs', () => {
+    expect(check('ft:gpt-3.5-turbo-0125:acme::abc123')).toMatchObject({ status: 'retired', modelId: 'gpt-3.5-turbo-0125' });
+  });
+
+  it('resolves undated Anthropic aliases to the dated snapshot', () => {
+    expect(check('claude-3-5-sonnet-latest')).toMatchObject({ status: 'retired', matched: 'alias', provider: 'Anthropic' });
+    expect(check('claude-sonnet-4-5')).toMatchObject({ status: 'retired', matched: 'alias', modelId: 'claude-sonnet-4-5-20250929' });
+    expect(check('claude-opus-4-5')).toMatchObject({ status: 'retiring', modelId: 'claude-opus-4-5-20251101', shutdownDate: '2027-01-22' });
+    // claude-opus-4 must not swallow claude-opus-4-1 or claude-opus-4-5.
+    expect(check('claude-opus-4').modelId).toBe('claude-opus-4-20250514');
+    expect(check('claude-opus-4-8').status).toBe('not_listed');
+  });
+
+  it('lists variants most specific first', () => {
+    expect(idVariants('Models/Gemini-2.0-Flash')).toEqual(['models/gemini-2.0-flash', 'gemini-2.0-flash']);
+  });
+});
+
+describe('normalizeFeed', () => {
+  it('drops rows that are not model IDs and bad dates', () => {
+    const f = normalizeFeed([
+      { provider: 'OpenAI', model_id: 'Agent Builder', shutdown_date: '2026-11-30' },
+      { provider: 'OpenAI', model_id: 'fake-model-1', shutdown_date: 'soon', replacement_models: ['ok-model', 'see the docs'] },
+      { provider: 'OpenAI', model_id: 'fake-model-1', shutdown_date: '2026-01-01' },
+    ]);
+    expect(f.index.has('agent builder')).toBe(false);
+    const rows = f.index.get('fake-model-1')!;
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ shutdownDate: null, replacements: ['ok-model'] });
+  });
+});

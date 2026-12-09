@@ -1,0 +1,5 @@
+llm:
+  model: gpt-5
+  embedding: text-embedding-004
+  fallback: openai/gpt-4-turbo
+  command: start

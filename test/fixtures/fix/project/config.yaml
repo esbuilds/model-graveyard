@@ -1,0 +1,9 @@
+# model: gpt-4-turbo (old default)
+model: gpt-4-turbo
+fallback: "claude-3-opus-20240229"
+single: 'gpt-4'
+litellm_model: openai/gpt-4-turbo
+image_model: gpt-image-1   # two listed replacements
+soon: gpt-5
+limits:
+  gpt-4-turbo: 128000

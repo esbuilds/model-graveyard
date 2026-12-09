@@ -1,0 +1,6 @@
+# Fixtures and expected outputs must have the same line endings on every OS,
+# or line/column assertions break on Windows checkouts.
+* text=auto eol=lf
+
+# These fixtures test that --fix keeps CRLF line endings, so git must not normalize them.
+test/fixtures/fix/crlf/* -text

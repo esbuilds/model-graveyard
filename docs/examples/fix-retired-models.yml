@@ -1,0 +1,83 @@
+# Copy this file to .github/workflows/fix-retired-models.yml in your own repository.
+#
+# Once a week (and on demand) it runs `model-graveyard --fix --write`, and if that
+# changed anything it opens a pull request, or updates the one it opened before.
+# The pull request body is the tool's own summary: what changed, what to check by
+# hand, and what it left for you.
+#
+# Before the first run, in the repository settings under Actions > General, turn on
+# "Allow GitHub Actions to create and approve pull requests".
+#
+# Pull requests opened with the default GITHUB_TOKEN do not start other workflows,
+# so your CI will not run on them by itself. Close and reopen the pull request to
+# start it, or give this job a fine-grained token or a GitHub App token instead.
+
+name: Fix retired model IDs
+
+on:
+  schedule:
+    - cron: '17 6 * * 1' # Mondays, 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: model-graveyard-fix
+  cancel-in-progress: true
+
+env:
+  BRANCH: model-graveyard/fix
+  # Pin the version you have tried, for example model-graveyard@0.2.0.
+  TOOL: model-graveyard
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Rewrite retired model IDs
+        run: |
+          # Exit 1 means "changed what it could, some retired IDs are left for a person".
+          # Only 2 and above is a real failure.
+          code=0
+          npx -y "$TOOL" --fix --write . > "$RUNNER_TEMP/fix.diff" 2> "$RUNNER_TEMP/summary.txt" || code=$?
+          cat "$RUNNER_TEMP/summary.txt"
+          if [ "$code" -ge 2 ]; then exit "$code"; fi
+
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet; then
+            echo "Nothing to fix."
+            exit 0
+          fi
+          {
+            echo "Replaces retired LLM model IDs with the replacement each provider lists."
+            echo "Made by \`model-graveyard --fix --write\`. Read the diff before merging: a new model can behave differently from the one it replaces."
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/summary.txt"
+            echo '```'
+          } > "$RUNNER_TEMP/body.md"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          # -a commits changes to tracked files only. The tool never creates files.
+          git commit -a -m "Replace retired model IDs"
+          git push --force origin "$BRANCH"
+
+          if [ -n "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')" ]; then
+            gh pr edit "$BRANCH" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --head "$BRANCH" --base "${{ github.event.repository.default_branch }}" \
+              --title "Replace retired model IDs" --body-file "$RUNNER_TEMP/body.md"
+          fi

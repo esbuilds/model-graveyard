@@ -1,0 +1,2929 @@
+{
+ "reviewed": "2026-12-09",
+ "summary": {
+  "precisionSample": {
+   "size": 60,
+   "byClass": {
+    "test": 29,
+    "real call or default": 15,
+    "model list or catalog": 10,
+    "config": 1,
+    "false positive": 5
+   },
+   "falsePositives": 5
+  },
+  "fridayPass1": {
+   "reposReviewed": 102,
+   "byClass": {
+    "other: model list, membership check, test-like or unclear": 44,
+    "example, script or sample app": 10,
+    "false positive: prose, docstring, help text or template": 20,
+    "false positive: prefix or substring check": 14,
+    "Azure deployment name": 3,
+    "shipped default, via a gateway": 4,
+    "shipped default, direct to OpenAI": 7
+   }
+  },
+  "fridayConfirmedRepos": {
+   "total": 44,
+   "byClass": {
+    "example, script or sample app": 26,
+    "shipped default, via a gateway": 6,
+    "shipped default, direct to OpenAI": 12
+   }
+  },
+  "retiredPass": {
+   "reposReviewed": 102,
+   "byClass": {
+    "hardcoded call or default to a retired ID": 70,
+    "hardcoded call or default, but Google reroutes this ID": 14,
+    "not confirmed: docstring, storybook, tokenizer name or unclear": 18
+   }
+  }
+ },
+ "precision": [
+  {
+   "n": 1,
+   "repo": "Thysrael/Horizon",
+   "modelId": "gemini-1.5-flash",
+   "status": "retired",
+   "file": "tests/test_provider_defaults.py",
+   "line": 9,
+   "text": "gemini-1.5-flash",
+   "class": "test",
+   "note": "A test that lists shut-down models on purpose, to assert the defaults avoid them"
+  },
+  {
+   "n": 2,
+   "repo": "ChromeDevTools/chrome-devtools-mcp",
+   "modelId": "gemini-2.5-flash",
+   "status": "retired",
+   "file": "scripts/count_tokens.ts",
+   "line": 22,
+   "text": "gemini-2.5-flash",
+   "class": "real call or default"
+  },
+  {
+   "n": 3,
+   "repo": "microsoft/semantic-kernel",
+   "modelId": "gpt-4",
+   "status": "retired",
+   "file": "dotnet/src/Connectors/Connectors.OpenAI.UnitTests/Core/OpenAIChatMessageContentTests.cs",
+   "line": 142,
+   "text": "gpt-4",
+   "class": "test"
+  },
+  {
+   "n": 4,
+   "repo": "gastownhall/beads",
+   "modelId": "claude-opus-4-1-20250805",
+   "status": "retired",
+   "file": "scripts/generate-newsletter.py",
+   "line": 642,
+   "text": "claude-opus-4-1-20250805",
+   "class": "real call or default"
+  },
+  {
+   "n": 5,
+   "repo": "khoj-ai/khoj",
+   "modelId": "o3-pro",
+   "status": "retiring",
+   "file": "src/khoj/processor/conversation/openai/utils.py",
+   "line": 889,
+   "text": "o3-pro",
+   "class": "model list or catalog"
+  },
+  {
+   "n": 6,
+   "repo": "codexu/note-gen",
+   "modelId": "tts-1",
+   "status": "retiring",
+   "file": "src/lib/audio.ts",
+   "line": 136,
+   "text": "tts-1",
+   "class": "real call or default"
+  },
+  {
+   "n": 7,
+   "repo": "Cinnamon/kotaemon",
+   "modelId": "claude-3-5-sonnet-20240620",
+   "status": "retired",
+   "file": "flowsettings.py",
+   "line": 235,
+   "text": "claude-3-5-sonnet-20240620",
+   "class": "config"
+  },
+  {
+   "n": 8,
+   "repo": "emcie-co/parlant",
+   "modelId": "gpt-5.4-nano",
+   "status": "retiring",
+   "file": "tests/adapters/nlp/test_openrouter_service.py",
+   "line": 125,
+   "text": "openai/gpt-5.4-nano",
+   "class": "test"
+  },
+  {
+   "n": 9,
+   "repo": "zilliztech/claude-context",
+   "modelId": "gemini-embedding-001",
+   "status": "retiring",
+   "file": "packages/mcp/src/config.ts",
+   "line": 92,
+   "text": "gemini-embedding-001",
+   "class": "real call or default"
+  },
+  {
+   "n": 10,
+   "repo": "oraios/serena",
+   "modelId": "gemini-2.5-pro",
+   "status": "retired",
+   "file": "scripts/agno_agent.py",
+   "line": 19,
+   "text": "gemini-2.5-pro",
+   "class": "real call or default"
+  },
+  {
+   "n": 11,
+   "repo": "ScrapeGraphAI/Scrapegraph-ai",
+   "modelId": "gpt-4",
+   "status": "retired",
+   "file": "scrapegraphai/nodes/generate_answer_from_image_node.py",
+   "line": 79,
+   "text": "gpt-4",
+   "class": "model list or catalog"
+  },
+  {
+   "n": 12,
+   "repo": "openai/openai-python",
+   "modelId": "gpt-4.1-nano",
+   "status": "retired",
+   "file": "src/openai/resources/beta/assistants.py",
+   "line": 115,
+   "text": "gpt-4.1-nano",
+   "class": "false positive",
+   "note": "ID quoted inside a Python docstring that lists deprecated models; prose, not code"
+  },
+  {
+   "n": 13,
+   "repo": "HKUDS/DeepTutor",
+   "modelId": "claude-sonnet-4-20250514",
+   "status": "retired",
+   "file": "tests/services/test_subagent_backends.py",
+   "line": 140,
+   "text": "openrouter/anthropic/claude-sonnet-4",
+   "class": "test"
+  },
+  {
+   "n": 14,
+   "repo": "simstudioai/sim",
+   "modelId": "sora-2-pro",
+   "status": "retired",
+   "file": "apps/sim/blocks/blocks/video_generator.ts",
+   "line": 961,
+   "text": "sora-2-pro",
+   "class": "model list or catalog"
+  },
+  {
+   "n": 15,
+   "repo": "The-Pocket/PocketFlow",
+   "modelId": "gemini-2.0-flash",
+   "status": "retired",
+   "file": "cookbook/pocketflow-heartbeat/utils.py",
+   "line": 16,
+   "text": "gemini-2.0-flash",
+   "class": "real call or default"
+  },
+  {
+   "n": 16,
+   "repo": "SillyTavern/SillyTavern",
+   "modelId": "gpt-5-nano",
+   "status": "retiring",
+   "file": "src/constants.js",
+   "line": 473,
+   "text": "gpt-5-nano",
+   "class": "model list or catalog"
+  },
+  {
+   "n": 17,
+   "repo": "presenton/presenton",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "servers/fastapi/tests/unit/test_smart_presentation_generation.py",
+   "line": 155,
+   "text": "gpt-5",
+   "class": "test"
+  },
+  {
+   "n": 18,
+   "repo": "NousResearch/hermes-agent",
+   "modelId": "claude-sonnet-4-20250514",
+   "status": "retired",
+   "file": "tests/agent/test_intent_ack_continuation.py",
+   "line": 31,
+   "text": "anthropic/claude-sonnet-4",
+   "class": "test"
+  },
+  {
+   "n": 19,
+   "repo": "TheR1D/shell_gpt",
+   "modelId": "gpt-4",
+   "status": "retired",
+   "file": "tests/_integration.py",
+   "line": 395,
+   "text": "gpt-4",
+   "class": "test"
+  },
+  {
+   "n": 20,
+   "repo": "topoteretes/cognee",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": "cognee/tests/unit/infrastructure/llm/test_litellm_native.py",
+   "line": 425,
+   "text": "openai/gpt-5-mini",
+   "class": "test"
+  },
+  {
+   "n": 21,
+   "repo": "modelcontextprotocol/typescript-sdk",
+   "modelId": "claude-3-sonnet-20240229",
+   "status": "retired",
+   "file": "packages/core-internal/test/corpus/schema-twins/2025-11-25.schema.json",
+   "line": 2035,
+   "text": "claude-3-sonnet-20240229",
+   "class": "false positive",
+   "note": "ID inside the prose of a JSON schema \"description\" value, in a test corpus"
+  },
+  {
+   "n": 22,
+   "repo": "sickn33/agentic-awesome-skills",
+   "modelId": "gemini-3.1-flash-tts-preview",
+   "status": "retiring",
+   "file": "plugins/agentic-awesome-skills-claude/skills/media-use/audio/scripts/lib/gemini-tts.test.mjs",
+   "line": 231,
+   "text": "gemini-3.1-flash-tts-preview",
+   "class": "test"
+  },
+  {
+   "n": 23,
+   "repo": "alibaba/page-agent",
+   "modelId": "claude-opus-4-5-20251101",
+   "status": "retiring",
+   "file": "packages/llms/src/models.live.test.ts",
+   "line": 153,
+   "text": "anthropic/claude-opus-4.5",
+   "class": "test"
+  },
+  {
+   "n": 24,
+   "repo": "microsoft/promptflow",
+   "modelId": "gpt-3.5-turbo-instruct",
+   "status": "retired",
+   "file": "src/promptflow-recording/recordings/azure/test_run_operations_TestFlowRun_test_basic_evaluation_without_data.yaml",
+   "line": 5400,
+   "text": "gpt-3.5-turbo-instruct",
+   "class": "test"
+  },
+  {
+   "n": 25,
+   "repo": "google-gemini/gemini-cli",
+   "modelId": "gemini-2.5-pro",
+   "status": "retired",
+   "file": "packages/cli/src/ui/components/OverageMenuDialog.test.tsx",
+   "line": 116,
+   "text": "gemini-2.5-pro",
+   "class": "test"
+  },
+  {
+   "n": 26,
+   "repo": "cocoindex-io/cocoindex",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": "examples/meeting_notes_graph_surrealdb/main.py",
+   "line": 86,
+   "text": "openai/gpt-5-mini",
+   "class": "real call or default"
+  },
+  {
+   "n": 27,
+   "repo": "Fincept-Corporation/FinceptTerminal",
+   "modelId": "gemini-2.0-flash",
+   "status": "retired",
+   "file": "fincept-qt/scripts/agents/deepagents/models.py",
+   "line": 90,
+   "text": "gemini-2.0-flash",
+   "class": "real call or default"
+  },
+  {
+   "n": 28,
+   "repo": "crewAIInc/crewAI",
+   "modelId": "gpt-4.1-mini-2025-04-14",
+   "status": "retiring",
+   "file": "lib/crewai/tests/cassettes/TestStreamingCrewIntegration.test_kickoff_for_each_streaming_from_docs.yaml",
+   "line": 1032,
+   "text": "gpt-4.1-mini-2025-04-14",
+   "class": "test"
+  },
+  {
+   "n": 29,
+   "repo": "Twigpine/openclaude",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": "src/services/api/smartRouting/index.test.ts",
+   "line": 147,
+   "text": "gpt-5-mini",
+   "class": "test"
+  },
+  {
+   "n": 30,
+   "repo": "google/artemis",
+   "modelId": "gemini-2.5-flash",
+   "status": "retired",
+   "file": "tests/unit/test_google_provider.py",
+   "line": 89,
+   "text": "gemini-2.5-flash",
+   "class": "test"
+  },
+  {
+   "n": 31,
+   "repo": "meta-llama/llama-cookbook",
+   "modelId": "llama-3.1-8b-instant",
+   "status": "retired",
+   "file": "end-to-end-use-cases/agents/Agents_Tutorial/Tool_Calling_201.ipynb",
+   "line": 410,
+   "text": "llama-3.1-8b-instant",
+   "class": "real call or default"
+  },
+  {
+   "n": 32,
+   "repo": "blinkospace/blinko",
+   "modelId": "claude-3-5-haiku-20241022",
+   "status": "retired",
+   "file": "server/routerTrpc/ai.ts",
+   "line": 645,
+   "text": "claude-3-5-haiku-20241022",
+   "class": "model list or catalog"
+  },
+  {
+   "n": 33,
+   "repo": "openchamber/openchamber",
+   "modelId": "gpt-5-nano",
+   "status": "retiring",
+   "file": "packages/vscode/src/bridge-small-model-runtime.test.ts",
+   "line": 179,
+   "text": "gpt-5-nano",
+   "class": "test"
+  },
+  {
+   "n": 34,
+   "repo": "rocketride-org/rocketride-server",
+   "modelId": "gpt-5-chat-latest",
+   "status": "retired",
+   "file": "nodes/src/nodes/llm_openai/services.json",
+   "line": 1747,
+   "text": "gpt-5-chat-latest",
+   "class": "model list or catalog"
+  },
+  {
+   "n": 35,
+   "repo": "novuhq/novu",
+   "modelId": "claude-opus-4-5-20251101",
+   "status": "retiring",
+   "file": "apps/api/src/app/agents/e2e/managed-agent.e2e.ts",
+   "line": 552,
+   "text": "claude-opus-4-5",
+   "class": "test"
+  },
+  {
+   "n": 36,
+   "repo": "affaan-m/ECC",
+   "modelId": "claude-sonnet-4-5-20250929",
+   "status": "retired",
+   "file": "tests/fixtures/gateguard-scenarios/17-bypass-comment-context.json",
+   "line": 477,
+   "text": "claude-sonnet-4-5",
+   "class": "test"
+  },
+  {
+   "n": 37,
+   "repo": "microsoft/ai-agents-for-beginners",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": "translations/pcm/05-agentic-rag/code_samples/05-dotnet-agent-framework.ipynb",
+   "line": 420,
+   "text": "gpt-5-mini",
+   "class": "false positive",
+   "note": "Default for an Azure deployment name (AZURE_AI_MODEL_DEPLOYMENT_NAME); Azure has its own dates and is off by default"
+  },
+  {
+   "n": 38,
+   "repo": "coleam00/Archon",
+   "modelId": "gemini-2.5-pro",
+   "status": "retired",
+   "file": "packages/providers/src/community/pi/provider-extensions.test.ts",
+   "line": 164,
+   "text": "google/gemini-2.5-pro",
+   "class": "test"
+  },
+  {
+   "n": 39,
+   "repo": "sashabaranov/go-openai",
+   "modelId": "text-similarity-babbage-001",
+   "status": "retired",
+   "file": "embeddings.go",
+   "line": 22,
+   "text": "text-similarity-babbage-001",
+   "class": "model list or catalog"
+  },
+  {
+   "n": 40,
+   "repo": "patchy631/ai-engineering-hub",
+   "modelId": "gpt-4",
+   "status": "retired",
+   "file": "llamaindex-mcp/ollama_client.ipynb",
+   "line": 170,
+   "text": "gpt-4",
+   "class": "real call or default"
+  },
+  {
+   "n": 41,
+   "repo": "Graphify-Labs/graphify",
+   "modelId": "o1-mini",
+   "status": "retired",
+   "file": "tests/test_llm_backends.py",
+   "line": 1523,
+   "text": "o1-mini",
+   "class": "test"
+  },
+  {
+   "n": 42,
+   "repo": "raga-ai-hub/RagaAI-Catalyst",
+   "modelId": "gpt-4-turbo",
+   "status": "retired",
+   "file": "ragaai_catalyst/tracers/agentic_tracing/utils/model_costs.json",
+   "line": 538,
+   "text": "gpt-4-turbo",
+   "class": "model list or catalog"
+  },
+  {
+   "n": 43,
+   "repo": "datawhalechina/llm-cookbook",
+   "modelId": "gpt-3.5-turbo-instruct",
+   "status": "retired",
+   "file": "content/选修-Functions, Tools and Agents with LangChain/3. LangChain表达式语言 LCEL.ipynb",
+   "line": 723,
+   "text": "gpt-3.5-turbo-instruct",
+   "class": "real call or default"
+  },
+  {
+   "n": 44,
+   "repo": "MemoriLabs/Memori",
+   "modelId": "gpt-4",
+   "status": "retired",
+   "file": "tests/memory/augmentation/test_aa_payload_unit.py",
+   "line": 133,
+   "text": "gpt-4",
+   "class": "test"
+  },
+  {
+   "n": 45,
+   "repo": "GoogleCloudPlatform/generative-ai",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": "gemini/evaluation/evaluating_third_party_llms_vertex_ai_gen_ai_eval_sdk.ipynb",
+   "line": 242,
+   "text": "gpt-5-mini",
+   "class": "real call or default"
+  },
+  {
+   "n": 46,
+   "repo": "Yeachan-Heo/oh-my-claudecode",
+   "modelId": "claude-3-haiku-20240307",
+   "status": "retired",
+   "file": "tests/tools/five-hour-guard.test.ts",
+   "line": 5653,
+   "text": "arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-3-haiku-20240307-v1:0",
+   "class": "test",
+   "note": "Not counted as a false positive (it is a test), but the text is a Bedrock foundation-model ARN matched to the Anthropic first-party date"
+  },
+  {
+   "n": 47,
+   "repo": "langchain-ai/open-swe",
+   "modelId": "claude-sonnet-4-5-20250929",
+   "status": "retired",
+   "file": "tests/slack/test_slack_start_new_thread_tool.py",
+   "line": 99,
+   "text": "anthropic:claude-sonnet-4-5",
+   "class": "test"
+  },
+  {
+   "n": 48,
+   "repo": "PDFMathTranslate/PDFMathTranslate",
+   "modelId": "gpt-4",
+   "status": "retired",
+   "file": "test/test_kernel.py",
+   "line": 696,
+   "text": "openai:gpt-4",
+   "class": "test"
+  },
+  {
+   "n": 49,
+   "repo": "eosphoros-ai/DB-GPT",
+   "modelId": "gpt-4-0613",
+   "status": "retired",
+   "file": "packages/dbgpt-core/src/dbgpt/model/proxy/models_dev_catalog.json",
+   "line": 1765,
+   "text": "openai/gpt-4-0613",
+   "class": "model list or catalog"
+  },
+  {
+   "n": 50,
+   "repo": "run-llama/llama_index",
+   "modelId": "gpt-3.5-turbo",
+   "status": "retired",
+   "file": "docs/examples/llm/portkey.ipynb",
+   "line": 452,
+   "text": "gpt-3.5-turbo",
+   "class": "real call or default"
+  },
+  {
+   "n": 51,
+   "repo": "dagger/dagger",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "core/llm_openai_cache_test.go",
+   "line": 110,
+   "text": "openai/gpt-5",
+   "class": "test"
+  },
+  {
+   "n": 52,
+   "repo": "labring/FastGPT",
+   "modelId": "gpt-4",
+   "status": "retired",
+   "file": "packages/web/test/support/user/audit/adminPresenter.test.ts",
+   "line": 378,
+   "text": "gpt-4",
+   "class": "test"
+  },
+  {
+   "n": 53,
+   "repo": "trailhq/Trail-Code",
+   "modelId": "o3",
+   "status": "retiring",
+   "file": "test/hosts-mcp-config.test.ts",
+   "line": 99,
+   "text": "o3",
+   "class": "test"
+  },
+  {
+   "n": 54,
+   "repo": "OpenMontageInc/OpenMontage",
+   "modelId": "tts-1-hd",
+   "status": "retiring",
+   "file": "tests/tools/test_explicit_route_open_model.py",
+   "line": 8,
+   "text": "tts-1-hd",
+   "class": "false positive",
+   "note": "model=\"tts-1-hd\" quoted inside a module docstring of a test file; prose, not code"
+  },
+  {
+   "n": 55,
+   "repo": "aden-hive/hive",
+   "modelId": "claude-opus-4-5-20251101",
+   "status": "retiring",
+   "file": "core/tests/test_litellm_provider.py",
+   "line": 1884,
+   "text": "openrouter/anthropic/claude-opus-4.5",
+   "class": "test"
+  },
+  {
+   "n": 56,
+   "repo": "paperless-ngx/paperless-ngx",
+   "modelId": "gpt-4",
+   "status": "retired",
+   "file": "src/documents/caching.py",
+   "line": 189,
+   "text": "openai-like:gpt-4",
+   "class": "false positive",
+   "note": "Example value 'openai-like:gpt-4' inside a function docstring; prose, not code"
+  },
+  {
+   "n": 57,
+   "repo": "NirDiamant/agents-towards-production",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "tutorials/arcade-secure-tool-calling/multiuser-agent-arcade.ipynb",
+   "line": 581,
+   "text": "openai:gpt-5",
+   "class": "real call or default"
+  },
+  {
+   "n": 58,
+   "repo": "NVIDIA/SkillSpector",
+   "modelId": "gpt-5.1-codex-max",
+   "status": "retired",
+   "file": "tests/unit/test_new_providers.py",
+   "line": 238,
+   "text": "gpt-5.1-codex-max",
+   "class": "test"
+  },
+  {
+   "n": 59,
+   "repo": "rohitg00/ai-engineering-from-scratch",
+   "modelId": "claude-3-5-sonnet-20241022",
+   "status": "retired",
+   "file": "phases/19-capstone-projects/11-llm-observability-dashboard/code/ts/src/index.ts",
+   "line": 101,
+   "text": "claude-3-5-sonnet",
+   "class": "model list or catalog"
+  },
+  {
+   "n": 60,
+   "repo": "ComposioHQ/composio",
+   "modelId": "gpt-5.1",
+   "status": "retiring",
+   "file": "ts/examples/tool-router/src/openai-agents.ts",
+   "line": 10,
+   "text": "gpt-5.1",
+   "class": "real call or default"
+  }
+ ],
+ "fridayPass1": [
+  {
+   "n": 1,
+   "repo": "1jehuang/jcode",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "crates/jcode-provider-core/src/selection.rs",
+   "line": 789,
+   "text": "gpt-5",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 3,
+   "repo": "Arindam200/awesome-ai-apps",
+   "modelId": "gpt-5-2025-08-07",
+   "status": "retiring",
+   "file": "rag_apps/agentic_rag/main.py",
+   "line": 61,
+   "text": "gpt-5-2025-08-07",
+   "class": "example, script or sample app"
+  },
+  {
+   "n": 5,
+   "repo": "Arize-ai/phoenix",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "src/phoenix/server/api/types/Dataset.py",
+   "line": 421,
+   "text": "gpt-5",
+   "class": "false positive: prose, docstring, help text or template"
+  },
+  {
+   "n": 7,
+   "repo": "BerriAI/litellm",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": ".github/ISSUE_TEMPLATE/bug_report.yml",
+   "line": 34,
+   "text": "gpt-5",
+   "class": "false positive: prose, docstring, help text or template"
+  },
+  {
+   "n": 9,
+   "repo": "Budibase/budibase",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": "packages/server/scripts/ai-refactor-evals.ts",
+   "line": 637,
+   "text": "gpt-5-mini",
+   "class": "example, script or sample app"
+  },
+  {
+   "n": 11,
+   "repo": "CherryHQ/cherry-studio",
+   "modelId": "gpt-5-nano",
+   "status": "retiring",
+   "file": "packages/ui/src/components/icons/models/gpt-5-nano/meta.ts",
+   "line": 4,
+   "text": "gpt-5-nano",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 13,
+   "repo": "ComposioHQ/composio",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "python/providers/llamaindex/llamaindex_demo.py",
+   "line": 14,
+   "text": "gpt-5",
+   "class": "example, script or sample app"
+  },
+  {
+   "n": 15,
+   "repo": "CopilotKit/CopilotKit",
+   "modelId": "o3",
+   "status": "retiring",
+   "file": "scripts/validate-doc-model-names.ts",
+   "line": 142,
+   "text": "o3",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 16,
+   "repo": "CopilotKit/OpenBot",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": "extension/scripts/agent-traffic/runtime.ts",
+   "line": 74,
+   "text": "openai/gpt-5-mini",
+   "class": "example, script or sample app"
+  },
+  {
+   "n": 17,
+   "repo": "HKUDS/DeepTutor",
+   "modelId": "o3",
+   "status": "retiring",
+   "file": "deeptutor/runtime/agentic/client.py",
+   "line": 464,
+   "text": "o3",
+   "class": "false positive: prefix or substring check"
+  },
+  {
+   "n": 19,
+   "repo": "JuliusBrussee/caveman",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "proxy/providers/openai/reasoning_effort.go",
+   "line": 195,
+   "text": "gpt-5",
+   "class": "false positive: prefix or substring check"
+  },
+  {
+   "n": 21,
+   "repo": "Kilo-Org/kilocode",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "packages/opencode/src/provider/transform.ts",
+   "line": 1674,
+   "text": "gpt-5",
+   "class": "false positive: prefix or substring check"
+  },
+  {
+   "n": 23,
+   "repo": "Kuberwastaken/claurst",
+   "modelId": "o3",
+   "status": "retiring",
+   "file": "src-rust/crates/api/src/providers/openai.rs",
+   "line": 77,
+   "text": "o3",
+   "class": "false positive: prefix or substring check"
+  },
+  {
+   "n": 25,
+   "repo": "Mintplex-Labs/anything-llm",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "server/utils/AiProviders/openAi/index.js",
+   "line": 148,
+   "text": "gpt-5",
+   "class": "false positive: prefix or substring check"
+  },
+  {
+   "n": 26,
+   "repo": "Nasiko-Labs/nasiko",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "cli/src/commands/coding_agent_mcp/codex_mcp.rs",
+   "line": 269,
+   "text": "gpt-5",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 28,
+   "repo": "NousResearch/hermes-agent",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "locales/es.yaml",
+   "line": 3573,
+   "text": "gpt-5",
+   "class": "false positive: prose, docstring, help text or template"
+  },
+  {
+   "n": 30,
+   "repo": "QuantumNous/new-api",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": "plugins/tasks/auto-reasoning/plugin.js",
+   "line": 165,
+   "text": "gpt-5-mini",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 32,
+   "repo": "Shubhamsaboo/awesome-llm-apps",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "rag_tutorials/agentic_rag_gpt5/agentic_rag_gpt5.py",
+   "line": 88,
+   "text": "gpt-5",
+   "class": "example, script or sample app"
+  },
+  {
+   "n": 34,
+   "repo": "Significant-Gravitas/AutoGPT",
+   "modelId": "o3",
+   "status": "retiring",
+   "file": "classic/forge/forge/llm/providers/_openai_base.py",
+   "line": 323,
+   "text": "o3",
+   "class": "false positive: prefix or substring check"
+  },
+  {
+   "n": 36,
+   "repo": "Skyvern-AI/skyvern",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": ".env.example",
+   "line": 55,
+   "text": "gpt-5",
+   "class": "Azure deployment name"
+  },
+  {
+   "n": 37,
+   "repo": "Thysrael/Horizon",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "src/ai/client.py",
+   "line": 404,
+   "text": "gpt-5",
+   "class": "false positive: prefix or substring check"
+  },
+  {
+   "n": 38,
+   "repo": "Tracer-Cloud/opensre",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "surfaces/shared/llm_setup/validation.py",
+   "line": 168,
+   "text": "gpt-5",
+   "class": "false positive: prefix or substring check"
+  },
+  {
+   "n": 40,
+   "repo": "Twigpine/openclaude",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": "src/utils/settings/types.ts",
+   "line": 969,
+   "text": "gpt-5-mini",
+   "class": "false positive: prose, docstring, help text or template"
+  },
+  {
+   "n": 42,
+   "repo": "Wei-Shaw/claude-relay-service",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "src/routes/openaiRoutes.js",
+   "line": 103,
+   "text": "gpt-5",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 44,
+   "repo": "ag-ui-protocol/ag-ui",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": "apps/dojo/src/app/api/copilotkitnext/[integrationId]/[[...slug]]/route.ts",
+   "line": 50,
+   "text": "openai/gpt-5-mini",
+   "class": "example, script or sample app"
+  },
+  {
+   "n": 45,
+   "repo": "agentscope-ai/QwenPaw",
+   "modelId": "gpt-5-nano",
+   "status": "retiring",
+   "file": "src/qwenpaw/providers/data/providers/azure-openai.json",
+   "line": 8,
+   "text": "gpt-5-nano",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 46,
+   "repo": "agno-agi/agno",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": "libs/agno/agno/models/cometapi/cometapi.py",
+   "line": 26,
+   "text": "gpt-5-mini",
+   "class": "shipped default, via a gateway"
+  },
+  {
+   "n": 48,
+   "repo": "assafelovic/gpt-researcher",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "deep_agents/benchmark_results/breadth_2026-07-04_22-39-24.json",
+   "line": 715,
+   "text": "gpt-5",
+   "class": "false positive: prose, docstring, help text or template"
+  },
+  {
+   "n": 49,
+   "repo": "binary-husky/gpt_academic",
+   "modelId": "o3",
+   "status": "retiring",
+   "file": "shared_utils/key_pattern_manager.py",
+   "line": 85,
+   "text": "o3",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 50,
+   "repo": "bojieli/ai-agent-book",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "chapter5/dynamic-form/demo.py",
+   "line": 105,
+   "text": "gpt-5",
+   "class": "false positive: prefix or substring check"
+  },
+  {
+   "n": 52,
+   "repo": "browser-use/browser-use",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": ".github/ISSUE_TEMPLATE/1_element_detection_bug.yml",
+   "line": 39,
+   "text": "gpt-5-mini",
+   "class": "false positive: prose, docstring, help text or template"
+  },
+  {
+   "n": 53,
+   "repo": "bytedance/deer-flow",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "scripts/score_issues.py",
+   "line": 228,
+   "text": "gpt-5",
+   "class": "false positive: prefix or substring check"
+  },
+  {
+   "n": 54,
+   "repo": "can1357/oh-my-pi",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "packages/coding-agent/src/stats/activity-client.ts",
+   "line": 131,
+   "text": "gpt-5",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 55,
+   "repo": "cheaper-inference/OmniRoute",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": "open-sse/executors/codex/reasoningPolicy.ts",
+   "line": 47,
+   "text": "gpt-5-mini",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 57,
+   "repo": "chroma-core/chroma",
+   "modelId": "gpt-5-nano",
+   "status": "retiring",
+   "file": "sample_apps/movies/src/app/api/chat/route.ts",
+   "line": 26,
+   "text": "gpt-5-nano",
+   "class": "example, script or sample app"
+  },
+  {
+   "n": 58,
+   "repo": "coder/coder",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "site/src/pages/AISettingsPage/ModelsPage/components/ModelForm.stories.tsx",
+   "line": 747,
+   "text": "gpt-5",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 60,
+   "repo": "comet-ml/opik",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": "sdks/opik_optimizer/scripts/prompt_customization_example.py",
+   "line": 49,
+   "text": "openai/gpt-5-mini",
+   "class": "example, script or sample app"
+  },
+  {
+   "n": 62,
+   "repo": "corsairdev/corsair",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "packages/fishaudio/fishaudio-manifest.json",
+   "line": 18624,
+   "text": "openai/gpt-5",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 64,
+   "repo": "crewAIInc/crewAI",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "lib/crewai/src/crewai/llms/providers/openai/completion.py",
+   "line": 3385,
+   "text": "gpt-5",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 65,
+   "repo": "datalab-to/marker",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": "marker/services/openai.py",
+   "line": 23,
+   "text": "gpt-5-mini",
+   "class": "shipped default, direct to OpenAI"
+  },
+  {
+   "n": 66,
+   "repo": "deepset-ai/haystack",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": "releasenotes/notes/add-openai-responses-chatgenerator-52ca7457a4e61db1.yaml",
+   "line": 42,
+   "text": "gpt-5-mini",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 68,
+   "repo": "eclipse-theia/theia",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "packages/ai-core/src/common/ai-core-preferences.ts",
+   "line": 257,
+   "text": "openai/gpt-5",
+   "class": "false positive: prose, docstring, help text or template"
+  },
+  {
+   "n": 69,
+   "repo": "elizaOS/eliza",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": "packages/core/src/catalog/generated.json",
+   "line": 2625,
+   "text": "gpt-5-mini",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 71,
+   "repo": "emcie-co/parlant",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "src/parlant/adapters/nlp/openrouter_service.py",
+   "line": 460,
+   "text": "gpt-5",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 72,
+   "repo": "firecrawl/firecrawl",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": "apps/test-site/src/pages/code-block.astro",
+   "line": 74,
+   "text": "gpt-5-mini",
+   "class": "false positive: prose, docstring, help text or template"
+  },
+  {
+   "n": 73,
+   "repo": "getpaseo/paseo",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "packages/app/src/i18n/resources/ar.ts",
+   "line": 3724,
+   "text": "gpt-5",
+   "class": "false positive: prose, docstring, help text or template"
+  },
+  {
+   "n": 74,
+   "repo": "google/adk-python",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "src/google/adk/integrations/openai/_openai_responses_llm.py",
+   "line": 1133,
+   "text": "gpt-5",
+   "class": "shipped default, direct to OpenAI"
+  },
+  {
+   "n": 75,
+   "repo": "google/artemis",
+   "modelId": "gpt-5-nano",
+   "status": "retiring",
+   "file": "third_party/mobile_use/testing.py",
+   "line": 44,
+   "text": "gpt-5-nano",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 76,
+   "repo": "headroomlabs-ai/headroom",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "headroom/cli/agent_savings.py",
+   "line": 196,
+   "text": "gpt-5",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 78,
+   "repo": "hindsightai/hindsight",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "hindsight-api-slim/hindsight_api/engine/providers/openai_compatible_llm.py",
+   "line": 1249,
+   "text": "gpt-5",
+   "class": "false positive: prefix or substring check"
+  },
+  {
+   "n": 80,
+   "repo": "holaboss-ai/holaOS",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "packages/benchclub/src/benchclub/engine/holaeval.py",
+   "line": 36,
+   "text": "gpt-5",
+   "class": "false positive: prefix or substring check"
+  },
+  {
+   "n": 82,
+   "repo": "humanlayer/humanlayer",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": "apps/riptide-api/src/lib/reliable-language-model.ts",
+   "line": 17,
+   "text": "gpt-5-mini",
+   "class": "shipped default, direct to OpenAI"
+  },
+  {
+   "n": 83,
+   "repo": "infiniflow/ragflow",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": "conf/models/hostinger_router.json",
+   "line": 38,
+   "text": "gpt-5-mini",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 84,
+   "repo": "kestra-io/kestra",
+   "modelId": "gpt-5-nano",
+   "status": "retiring",
+   "file": "webserver/src/main/java/io/kestra/webserver/services/ai/openrouter/OpenRouterConfiguration.java",
+   "line": 38,
+   "text": "gpt-5-nano",
+   "class": "shipped default, via a gateway"
+  },
+  {
+   "n": 86,
+   "repo": "khoj-ai/khoj",
+   "modelId": "o3-pro",
+   "status": "retiring",
+   "file": "src/khoj/processor/conversation/openai/utils.py",
+   "line": 889,
+   "text": "o3-pro",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 87,
+   "repo": "labring/FastGPT",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "packages/global/core/ai/constants.ts",
+   "line": 59,
+   "text": "gpt-5",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 89,
+   "repo": "langbot-app/LangBot",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "src/langbot/pkg/provider/modelmgr/requesters/litellmchat.py",
+   "line": 668,
+   "text": "gpt-5",
+   "class": "false positive: prefix or substring check"
+  },
+  {
+   "n": 90,
+   "repo": "langchain-ai/deepagents",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "libs/code/deepagents_code/configurable_model.py",
+   "line": 909,
+   "text": "openai:gpt-5",
+   "class": "false positive: prose, docstring, help text or template"
+  },
+  {
+   "n": 92,
+   "repo": "langchain-ai/langchain",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "libs/partners/openai/langchain_openai/tools/custom_tool.py",
+   "line": 41,
+   "text": "gpt-5",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 94,
+   "repo": "langflow-ai/langflow",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "src/bundles/toolguard/src/lfx_toolguard/components/models_and_agents/policies_component.py",
+   "line": 48,
+   "text": "gpt-5",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 95,
+   "repo": "langgenius/dify",
+   "modelId": "gpt-5-nano",
+   "status": "retiring",
+   "file": ".github/workflows/web-e2e.yml",
+   "line": 315,
+   "text": "gpt-5-nano",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 96,
+   "repo": "lidge-jun/opencodex",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "src/telemetry/contract.ts",
+   "line": 47,
+   "text": "gpt-5",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 98,
+   "repo": "livekit/agents",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "livekit-agents/livekit/agents/voice/run_result.py",
+   "line": 1058,
+   "text": "gpt-5",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 99,
+   "repo": "lobehub/lobehub",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": "packages/model-bank/src/modelProviders/cometapi.ts",
+   "line": 6,
+   "text": "gpt-5-mini",
+   "class": "shipped default, via a gateway"
+  },
+  {
+   "n": 101,
+   "repo": "makecindy/cindy",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "packages/maker-core/src/agents/codex/index.ts",
+   "line": 7527,
+   "text": "gpt-5",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 103,
+   "repo": "mastra-ai/mastra",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": "packages/memory/__recordings__/memory-integration-tests-src-durable-agent-completion-feedback-openai-evented.json",
+   "line": 6,
+   "text": "gpt-5-mini",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 105,
+   "repo": "mem0ai/mem0",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": "mem0/configs/rerankers/llm.py",
+   "line": 13,
+   "text": "gpt-5-mini",
+   "class": "false positive: prose, docstring, help text or template"
+  },
+  {
+   "n": 107,
+   "repo": "microsoft/ai-agents-for-beginners",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": "14-microsoft-agent-framework/code-samples/hotel_booking_workflow_sample.py",
+   "line": 207,
+   "text": "gpt-5-mini",
+   "class": "Azure deployment name"
+  },
+  {
+   "n": 109,
+   "repo": "microsoft/generative-ai-for-beginners",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": "06-text-generation-apps/typescript/recipe-app/.env-sample",
+   "line": 7,
+   "text": "gpt-5-mini",
+   "class": "Azure deployment name"
+  },
+  {
+   "n": 111,
+   "repo": "milind-soni/OpenMausBot",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": "server/drivers/openai-compat.ts",
+   "line": 78,
+   "text": "gpt-5-mini",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 112,
+   "repo": "mlflow/mlflow",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "mlflow/genai/simulators/utils.py",
+   "line": 31,
+   "text": "openai:/gpt-5",
+   "class": "shipped default, direct to OpenAI"
+  },
+  {
+   "n": 114,
+   "repo": "mudler/LocalAI",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "swagger/swagger.yaml",
+   "line": 20336,
+   "text": "gpt-5",
+   "class": "false positive: prose, docstring, help text or template"
+  },
+  {
+   "n": 115,
+   "repo": "n8n-io/n8n",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": "packages/@n8n/agents/vitest.integration.setup.ts",
+   "line": 120,
+   "text": "gpt-5-mini",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 117,
+   "repo": "nanocoai/nanoclaw",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": ".github/ISSUE_TEMPLATE/bug-report.yml",
+   "line": 152,
+   "text": "gpt-5",
+   "class": "false positive: prose, docstring, help text or template"
+  },
+  {
+   "n": 118,
+   "repo": "nightly-labs/openbot",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "scripts/skill-install-receipt-e2e.ts",
+   "line": 194,
+   "text": "gpt-5",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 120,
+   "repo": "novuhq/novu",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": "apps/api/src/app/agents/management/usecases/generate-managed-agent/generate-managed-agent.usecase.ts",
+   "line": 16,
+   "text": "gpt-5-mini",
+   "class": "shipped default, direct to OpenAI"
+  },
+  {
+   "n": 121,
+   "repo": "omnigent-ai/omnigent",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": "omnigent/inner/copilot_executor.py",
+   "line": 248,
+   "text": "gpt-5-mini",
+   "class": "false positive: prose, docstring, help text or template"
+  },
+  {
+   "n": 123,
+   "repo": "onyx-dot-app/onyx",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "backend/onyx/server/manage/llm/utils.py",
+   "line": 201,
+   "text": "gpt-5",
+   "class": "false positive: prefix or substring check"
+  },
+  {
+   "n": 124,
+   "repo": "openai/openai-python",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "src/openai/types/shared/reasoning.py",
+   "line": 60,
+   "text": "gpt-5",
+   "class": "false positive: prose, docstring, help text or template"
+  },
+  {
+   "n": 126,
+   "repo": "openchamber/openchamber",
+   "modelId": "gpt-5-nano",
+   "status": "retiring",
+   "file": "packages/vscode/src/bridge-git-generation-model.ts",
+   "line": 2,
+   "text": "gpt-5-nano",
+   "class": "shipped default, via a gateway"
+  },
+  {
+   "n": 127,
+   "repo": "paperclipai/paperclip",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "packages/paperclip-runner/src/issue-thread/fixtures.ts",
+   "line": 1161,
+   "text": "gpt-5",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 129,
+   "repo": "patchy631/ai-engineering-hub",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": "open-agent-builder/lib/workflow/executors/extract.ts",
+   "line": 85,
+   "text": "gpt-5-mini",
+   "class": "example, script or sample app"
+  },
+  {
+   "n": 131,
+   "repo": "pingdotgg/t3code",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "apps/server/src/mcp/McpToolAccess.testkit.ts",
+   "line": 33,
+   "text": "gpt-5",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 132,
+   "repo": "promptfoo/promptfoo",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "src/providers/github/defaults.ts",
+   "line": 18,
+   "text": "openai/gpt-5",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 134,
+   "repo": "pydantic/pydantic-ai",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "src/pydantic_ai_harness/pydantic_ai_harness/code_mode/_capability.py",
+   "line": 135,
+   "text": "openai:gpt-5",
+   "class": "false positive: prose, docstring, help text or template"
+  },
+  {
+   "n": 136,
+   "repo": "rocketride-org/rocketride-server",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "nodes/src/nodes/context_optimizer/services.json",
+   "line": 209,
+   "text": "gpt-5",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 137,
+   "repo": "run-llama/llama_index",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": ".github/workflows/release.yml",
+   "line": 44,
+   "text": "gpt-5-mini",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 138,
+   "repo": "screenpipe/screenpipe",
+   "modelId": "gpt-5-nano",
+   "status": "retiring",
+   "file": "packages/ai-gateway/src/handlers/chat.ts",
+   "line": 90,
+   "text": "gpt-5-nano",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 139,
+   "repo": "simstudioai/sim",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "apps/sim/lib/internal/stagehand/client.ts",
+   "line": 65,
+   "text": "openai/gpt-5",
+   "class": "shipped default, direct to OpenAI"
+  },
+  {
+   "n": 141,
+   "repo": "simular-ai/Agent-S",
+   "modelId": "gpt-5-2025-08-07",
+   "status": "retiring",
+   "file": "osworld_setup/s3/run.sh",
+   "line": 41,
+   "text": "gpt-5-2025-08-07",
+   "class": "example, script or sample app"
+  },
+  {
+   "n": 143,
+   "repo": "spinabot/brigade",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "src/cli/program/build-program.ts",
+   "line": 712,
+   "text": "gpt-5",
+   "class": "false positive: prose, docstring, help text or template"
+  },
+  {
+   "n": 144,
+   "repo": "stablyai/orca",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "src/main/codex-usage/store-test-harness.ts",
+   "line": 59,
+   "text": "gpt-5",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 145,
+   "repo": "tambo-ai/tambo",
+   "modelId": "gpt-5-2025-08-07",
+   "status": "retiring",
+   "file": "apps/web/lib/tambo/tools/llm-tools.ts",
+   "line": 112,
+   "text": "gpt-5-2025-08-07",
+   "class": "false positive: prose, docstring, help text or template"
+  },
+  {
+   "n": 147,
+   "repo": "tinyhumansai/openhuman",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": "crates/openhuman-core/src/platform/cost/report_tests.rs",
+   "line": 65,
+   "text": "openai/gpt-5-mini",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 149,
+   "repo": "topoteretes/cognee",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": "cognee/shared/utils.py",
+   "line": 159,
+   "text": "openai/gpt-5-mini",
+   "class": "false positive: prose, docstring, help text or template"
+  },
+  {
+   "n": 151,
+   "repo": "triggerdotdev/trigger.dev",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": "apps/webapp/app/routes/resources.orgs.$organizationSlug.projects.$projectParam.env.$envParam.test.ai-generate-payload.tsx",
+   "line": 109,
+   "text": "gpt-5-mini",
+   "class": "shipped default, direct to OpenAI"
+  },
+  {
+   "n": 152,
+   "repo": "trycua/cua",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "libs/cua/crates/cua-agent-setup/src/edit.rs",
+   "line": 954,
+   "text": "gpt-5",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 154,
+   "repo": "udecode/plate",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "apps/www/src/registry/components/editor/ai-config.ts",
+   "line": 98,
+   "text": "gpt-5",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 155,
+   "repo": "windmill-labs/windmill",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "backend/windmill-api/src/ai.rs",
+   "line": 2610,
+   "text": "gpt-5",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 157,
+   "repo": "xtekky/gpt4free",
+   "modelId": "gpt-5-nano",
+   "status": "retiring",
+   "file": "g4f/Provider/ChatGptOss.py",
+   "line": 32,
+   "text": "gpt-5-nano",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 159,
+   "repo": "yetone/magpie",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "internal/gateway/search_codex.go",
+   "line": 142,
+   "text": "gpt-5",
+   "class": "other: model list, membership check, test-like or unclear"
+  },
+  {
+   "n": 161,
+   "repo": "zhayujie/CowAgent",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "agent/protocol/agent.py",
+   "line": 16,
+   "text": "gpt-5",
+   "class": "false positive: prose, docstring, help text or template"
+  }
+ ],
+ "fridayPass2Confirmed": [
+  {
+   "n": 4,
+   "repo": "Arize-ai/phoenix",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "js/examples/apps/demo-document-relevancy-experiment/experiment.ts",
+   "line": 51,
+   "text": "gpt-5",
+   "class": "example, script or sample app"
+  },
+  {
+   "n": 5,
+   "repo": "AsyncFuncAI/deepwiki-open",
+   "modelId": "gpt-5-nano",
+   "status": "retiring",
+   "file": "api/config/generator.json",
+   "line": 45,
+   "text": "gpt-5-nano",
+   "class": "shipped default, direct to OpenAI"
+  },
+  {
+   "n": 12,
+   "repo": "GoogleCloudPlatform/generative-ai",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": "gemini/evaluation/evaluating_third_party_llms_vertex_ai_gen_ai_eval_sdk.ipynb",
+   "line": 242,
+   "text": "gpt-5-mini",
+   "class": "example, script or sample app"
+  },
+  {
+   "n": 17,
+   "repo": "NirDiamant/agents-towards-production",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "tutorials/arcade-secure-tool-calling/multiuser-agent-arcade.ipynb",
+   "line": 162,
+   "text": "openai:gpt-5",
+   "class": "example, script or sample app"
+  },
+  {
+   "n": 20,
+   "repo": "Twigpine/openclaude",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": "src/integrations/gateways/openrouter.ts",
+   "line": 116,
+   "text": "openai/gpt-5-mini",
+   "class": "shipped default, via a gateway"
+  },
+  {
+   "n": 22,
+   "repo": "VoltAgent/voltagent",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "examples/with-viteval/src/agents/general.dataset.ts",
+   "line": 12,
+   "text": "openai/gpt-5",
+   "class": "example, script or sample app"
+  },
+  {
+   "n": 25,
+   "repo": "Wei-Shaw/claude-relay-service",
+   "modelId": "gpt-5-2025-08-07",
+   "status": "retiring",
+   "file": "src/services/relay/droidRelayService.js",
+   "line": 84,
+   "text": "gpt-5-2025-08-07",
+   "class": "shipped default, via a gateway"
+  },
+  {
+   "n": 29,
+   "repo": "bojieli/ai-agent-book",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": "chapter9/browser-use-rpa/browser-use/browser_use/cli.py",
+   "line": 251,
+   "text": "gpt-5-mini",
+   "class": "example, script or sample app"
+  },
+  {
+   "n": 31,
+   "repo": "bytedance/deer-flow",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "scripts/wizard/providers.py",
+   "line": 270,
+   "text": "gpt-5",
+   "class": "shipped default, direct to OpenAI"
+  },
+  {
+   "n": 37,
+   "repo": "cocoindex-io/cocoindex",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": "examples/conversation_to_knowledge/conv_knowledge/app.py",
+   "line": 103,
+   "text": "openai/gpt-5-mini",
+   "class": "example, script or sample app"
+  },
+  {
+   "n": 46,
+   "repo": "firecrawl/firecrawl",
+   "modelId": "o3",
+   "status": "retiring",
+   "file": "examples/o3-web-crawler/o3-web-crawler.py",
+   "line": 39,
+   "text": "o3",
+   "class": "example, script or sample app"
+  },
+  {
+   "n": 57,
+   "repo": "mastra-ai/mastra",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "explorations/longmemeval/src/config.ts",
+   "line": 1021,
+   "text": "openai/gpt-5",
+   "class": "example, script or sample app"
+  },
+  {
+   "n": 59,
+   "repo": "mcp-use/mcp-use",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "libraries/python/examples/browser_use.py",
+   "line": 30,
+   "text": "gpt-5",
+   "class": "example, script or sample app"
+  },
+  {
+   "n": 61,
+   "repo": "mem0ai/mem0",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": "integrations/hermes-plugin-mem0/_openai_llm.py",
+   "line": 31,
+   "text": "gpt-5-mini",
+   "class": "shipped default, direct to OpenAI"
+  },
+  {
+   "n": 64,
+   "repo": "microsoft/ai-agents-for-beginners",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": "14-microsoft-agent-framework/code-samples/hotel_booking_workflow_sample.py",
+   "line": 212,
+   "text": "gpt-5-mini",
+   "class": "example, script or sample app"
+  },
+  {
+   "n": 67,
+   "repo": "microsoft/semantic-kernel",
+   "modelId": "gpt-5-nano",
+   "status": "retiring",
+   "file": "python/samples/concepts/functions/agent_framework_tools.py",
+   "line": 66,
+   "text": "gpt-5-nano",
+   "class": "example, script or sample app"
+  },
+  {
+   "n": 69,
+   "repo": "n8n-io/n8n",
+   "modelId": "gpt-5-mini",
+   "status": "retiring",
+   "file": "packages/cli/src/modules/agents/builder/interactive/resolve-llm.tool.ts",
+   "line": 44,
+   "text": "gpt-5-mini",
+   "class": "shipped default, direct to OpenAI"
+  },
+  {
+   "n": 73,
+   "repo": "openai/openai-cookbook",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "examples/How_to_call_functions_with_chat_models.ipynb",
+   "line": 69,
+   "text": "gpt-5",
+   "class": "example, script or sample app"
+  },
+  {
+   "n": 77,
+   "repo": "promptfoo/promptfoo",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "examples/provider-cohere-benchmark/promptfooconfig.yaml",
+   "line": 8,
+   "text": "openai:gpt-5",
+   "class": "example, script or sample app"
+  },
+  {
+   "n": 86,
+   "repo": "tambo-ai/tambo",
+   "modelId": "gpt-5-nano-2025-08-07",
+   "status": "retiring",
+   "file": "packages/core/src/shared-constants.ts",
+   "line": 4,
+   "text": "gpt-5-nano-2025-08-07",
+   "class": "shipped default, direct to OpenAI"
+  },
+  {
+   "n": 91,
+   "repo": "vercel/ai",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "examples/ai-functions/src/generate-text/openai/gpt-5-output-object-reasoning.ts",
+   "line": 8,
+   "text": "gpt-5",
+   "class": "example, script or sample app"
+  },
+  {
+   "n": 93,
+   "repo": "vibrantlabsai/ragas",
+   "modelId": "gpt-5",
+   "status": "retiring",
+   "file": "examples/ragas_examples/text2sql/analyze_errors.py",
+   "line": 62,
+   "text": "gpt-5",
+   "class": "example, script or sample app"
+  },
+  {
+   "n": 95,
+   "repo": "vxcontrol/pentagi",
+   "modelId": "gpt-5-nano",
+   "status": "retiring",
+   "file": "examples/graphiti/openai.yaml",
+   "line": 11,
+   "text": "gpt-5-nano",
+   "class": "example, script or sample app"
+  }
+ ],
+ "retired": [
+  {
+   "n": 1,
+   "repo": "AI4Finance-Foundation/FinGPT",
+   "modelId": "text-curie-001",
+   "status": "retired",
+   "file": "fingpt/FinGPT_Others/FinGPT_Trading/chatgpt-trading-v2/get_gpt_sentiment_results/get_gpt_res.py",
+   "line": 26,
+   "text": "text-curie-001",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 2,
+   "repo": "Anionex/banana-slides",
+   "modelId": "gemini-3-pro-image-preview",
+   "status": "retired",
+   "file": "backend/config.py",
+   "line": 112,
+   "text": "gemini-3-pro-image-preview",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 3,
+   "repo": "Arindam200/awesome-ai-apps",
+   "modelId": "gemini-embedding-2-preview",
+   "status": "retired",
+   "file": "rag_apps/video_rag/embeddings.py",
+   "line": 16,
+   "text": "gemini-embedding-2-preview",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 4,
+   "repo": "BerriAI/litellm",
+   "modelId": "gpt-4o-realtime-preview",
+   "status": "retired",
+   "file": "litellm/proxy/realtime_endpoints/endpoints.py",
+   "line": 63,
+   "text": "gpt-4o-realtime-preview",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 5,
+   "repo": "Cinnamon/kotaemon",
+   "modelId": "text-embedding-004",
+   "status": "retired",
+   "file": "libs/kotaemon/kotaemon/embeddings/langchain_based.py",
+   "line": 234,
+   "text": "models/text-embedding-004",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 6,
+   "repo": "CopilotKit/CopilotKit",
+   "modelId": "llama-3.3-70b-versatile",
+   "status": "retired",
+   "file": "packages/runtime/src/v1-deprecated/service-adapters/groq/groq-adapter.ts",
+   "line": 61,
+   "text": "llama-3.3-70b-versatile",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 7,
+   "repo": "FoundationAgents/MetaGPT",
+   "modelId": "gpt-4-vision-preview",
+   "status": "retired",
+   "file": "metagpt/tools/libs/gpt_v_generator.py",
+   "line": 46,
+   "text": "gpt-4-vision-preview",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 8,
+   "repo": "GaiZhenbiao/ChuanhuChatGPT",
+   "modelId": "gpt-4",
+   "status": "retired",
+   "file": "modules/utils.py",
+   "line": 1392,
+   "text": "gpt-4",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 9,
+   "repo": "GoogleCloudPlatform/generative-ai",
+   "modelId": "text-embedding-004",
+   "status": "retired",
+   "file": "agents/self-evolving-ai/app/config.py",
+   "line": 78,
+   "text": "text-embedding-004",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 10,
+   "repo": "Kuberwastaken/claurst",
+   "modelId": "llama-3.3-70b-versatile",
+   "status": "retired",
+   "file": "src-rust/crates/api/src/providers/free.rs",
+   "line": 62,
+   "text": "llama-3.3-70b-versatile",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 11,
+   "repo": "LibreChat-AI/LibreChat",
+   "modelId": "gpt-3.5-turbo",
+   "status": "retired",
+   "file": "client/src/components/Chat/Messages/Content/EditMessage.tsx",
+   "line": 159,
+   "text": "gpt-3.5-turbo",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 12,
+   "repo": "MemTensor/MemOS",
+   "modelId": "gemini-1.5-flash",
+   "status": "retired",
+   "file": "apps/memos-local-openclaw/src/ingest/providers/gemini.ts",
+   "line": 62,
+   "text": "gemini-1.5-flash",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 13,
+   "repo": "Mintplex-Labs/anything-llm",
+   "modelId": "llama3-70b-8192",
+   "status": "retired",
+   "file": "server/utils/agents/index.js",
+   "line": 341,
+   "text": "llama3-70b-8192",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 14,
+   "repo": "Nasiko-Labs/nasiko",
+   "modelId": "gemini-2.0-flash",
+   "status": "retired",
+   "file": "agents/google-adk/src/agent.py",
+   "line": 33,
+   "text": "gemini-2.0-flash",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 15,
+   "repo": "NousResearch/hermes-agent",
+   "modelId": "gemini-3.1-flash-lite-preview",
+   "status": "retired",
+   "file": "plugins/model-providers/gmi/__init__.py",
+   "line": 15,
+   "text": "google/gemini-3.1-flash-lite-preview",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 16,
+   "repo": "Open-LLM-VTuber/Open-LLM-VTuber",
+   "modelId": "claude-3-haiku-20240307",
+   "status": "retired",
+   "file": "config_templates/conf.ZH.default.yaml",
+   "line": 122,
+   "text": "claude-3-haiku-20240307",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 17,
+   "repo": "OpenMontageInc/OpenMontage",
+   "modelId": "sora-2",
+   "status": "retired",
+   "file": "tools/video/sora_video.py",
+   "line": 26,
+   "text": "sora-2",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 18,
+   "repo": "OpenPipe/ART",
+   "modelId": "gemini-2.5-pro-preview-03-25",
+   "status": "retired",
+   "file": "src/art/model.py",
+   "line": 488,
+   "text": "google/gemini-2.5-pro-preview-03-25",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 19,
+   "repo": "PrefectHQ/fastmcp",
+   "modelId": "gemini-2.0-flash",
+   "status": "retired",
+   "file": "fastmcp_slim/fastmcp/client/sampling/handlers/google_genai.py",
+   "line": 104,
+   "text": "gemini-2.0-flash",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 20,
+   "repo": "QuantumNous/new-api",
+   "modelId": "text-moderation-stable",
+   "status": "retired",
+   "file": "middleware/distributor.go",
+   "line": 523,
+   "text": "text-moderation-stable",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 21,
+   "repo": "ShishirPatil/gorilla",
+   "modelId": "gpt-4-turbo-preview",
+   "status": "retired",
+   "file": "goex/main.py",
+   "line": 78,
+   "text": "gpt-4-turbo-preview",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 22,
+   "repo": "Shubhamsaboo/awesome-llm-apps",
+   "modelId": "gemini-2.5-flash",
+   "status": "retired",
+   "file": "advanced_ai_agents/single_agent_apps/earnings_call_analyst_agent/research.py",
+   "line": 17,
+   "text": "gemini-2.5-flash",
+   "class": "hardcoded call or default, but Google reroutes this ID"
+  },
+  {
+   "n": 23,
+   "repo": "Significant-Gravitas/AutoGPT",
+   "modelId": "gpt-image-1",
+   "status": "retired",
+   "file": "classic/forge/forge/components/image_gen/image_gen.py",
+   "line": 28,
+   "text": "gpt-image-1",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 24,
+   "repo": "SillyTavern/SillyTavern",
+   "modelId": "imagen-3.0-generate-002",
+   "status": "retired",
+   "file": "src/endpoints/google.js",
+   "line": 434,
+   "text": "imagen-3.0-generate-002",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 25,
+   "repo": "StarTrail-org/LEANN",
+   "modelId": "text-embedding-004",
+   "status": "retired",
+   "file": "packages/leann-core/src/leann/embedding_compute.py",
+   "line": 1497,
+   "text": "text-embedding-004",
+   "class": "not confirmed: docstring, storybook, tokenizer name or unclear"
+  },
+  {
+   "n": 26,
+   "repo": "StarTrail-org/PixelRAG",
+   "modelId": "gemini-3.1-flash-lite-preview",
+   "status": "retired",
+   "file": "train/generate_text_query_pairs.py",
+   "line": 53,
+   "text": "gemini-3.1-flash-lite-preview",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 27,
+   "repo": "Twigpine/openclaude",
+   "modelId": "claude-sonnet-4-20250514",
+   "status": "retired",
+   "file": "src/services/contextCollapse/index.ts",
+   "line": 380,
+   "text": "claude-sonnet-4",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 28,
+   "repo": "VoltAgent/voltagent",
+   "modelId": "claude-3-5-sonnet-20241022",
+   "status": "retired",
+   "file": "packages/create-voltagent-app/src/types.ts",
+   "line": 35,
+   "text": "anthropic/claude-3-5-sonnet",
+   "class": "not confirmed: docstring, storybook, tokenizer name or unclear"
+  },
+  {
+   "n": 29,
+   "repo": "Wei-Shaw/claude-relay-service",
+   "modelId": "claude-3-5-sonnet-20241022",
+   "status": "retired",
+   "file": "src/routes/unified.js",
+   "line": 441,
+   "text": "claude-3-5-sonnet-20241022",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 30,
+   "repo": "a2ui-project/a2ui",
+   "modelId": "gemini-2.5-flash",
+   "status": "retired",
+   "file": "python/a2ui_adk/src/a2ui/adk/instruction.py",
+   "line": 29,
+   "text": "gemini-2.5-flash",
+   "class": "hardcoded call or default, but Google reroutes this ID"
+  },
+  {
+   "n": 31,
+   "repo": "activepieces/activepieces",
+   "modelId": "dall-e-3",
+   "status": "retired",
+   "file": "packages/pieces/community/straico/src/lib/actions/image-generation.ts",
+   "line": 40,
+   "text": "openai/dall-e-3",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 32,
+   "repo": "aden-hive/hive",
+   "modelId": "gemini-1.5-flash",
+   "status": "retired",
+   "file": "core/framework/llm/litellm.py",
+   "line": 1459,
+   "text": "gemini/gemini-1.5-flash",
+   "class": "not confirmed: docstring, storybook, tokenizer name or unclear"
+  },
+  {
+   "n": 33,
+   "repo": "agno-agi/agno",
+   "modelId": "imagen-3.0-generate-002",
+   "status": "retired",
+   "file": "libs/agno/agno/tools/models/gemini.py",
+   "line": 28,
+   "text": "imagen-3.0-generate-002",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 34,
+   "repo": "arc53/DocsGPT",
+   "modelId": "llama-3.1-8b-instant",
+   "status": "retired",
+   "file": "setup.sh",
+   "line": 1034,
+   "text": "llama-3.1-8b-instant",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 35,
+   "repo": "binary-husky/gpt_academic",
+   "modelId": "gpt-3.5-turbo",
+   "status": "retired",
+   "file": "request_llms/bridge_chatglmft.py",
+   "line": 20,
+   "text": "gpt-3.5-turbo",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 36,
+   "repo": "bojieli/ai-agent-book",
+   "modelId": "gemini-2.5-flash",
+   "status": "retired",
+   "file": "chapter10/autonomous-phone-registration/webrtc_channel.py",
+   "line": 344,
+   "text": "gemini-2.5-flash",
+   "class": "hardcoded call or default, but Google reroutes this ID"
+  },
+  {
+   "n": 37,
+   "repo": "botpress/botpress",
+   "modelId": "dall-e-3",
+   "status": "retired",
+   "file": "integrations/dalle/src/schemas.ts",
+   "line": 40,
+   "text": "dall-e-3",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 38,
+   "repo": "browser-use/browser-use",
+   "modelId": "claude-3-5-sonnet-20241022",
+   "status": "retired",
+   "file": ".github/workflows/claude.yml",
+   "line": 52,
+   "text": "claude-3-5-sonnet-20241022",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 39,
+   "repo": "can1357/oh-my-pi",
+   "modelId": "accounts/fireworks/models/kimi-k2p6",
+   "status": "retired",
+   "file": "packages/snapcompact/research/diag_kimi_mono.py",
+   "line": 27,
+   "text": "accounts/fireworks/models/kimi-k2p6",
+   "class": "not confirmed: docstring, storybook, tokenizer name or unclear"
+  },
+  {
+   "n": 40,
+   "repo": "cheaper-inference/OmniRoute",
+   "modelId": "claude-3-5-sonnet-20241022",
+   "status": "retired",
+   "file": "open-sse/handlers/chatCore/claudeClassifierCompat.ts",
+   "line": 166,
+   "text": "claude-3-5-sonnet-20241022",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 41,
+   "repo": "chroma-core/chroma",
+   "modelId": "embedding-001",
+   "status": "retired",
+   "file": "clients/js/packages/chromadb-core/src/embeddings/GoogleGeminiEmbeddingFunction.ts",
+   "line": 25,
+   "text": "embedding-001",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 42,
+   "repo": "comet-ml/opik",
+   "modelId": "gpt-4",
+   "status": "retired",
+   "file": "sdks/python/src/opik/api_objects/agent_config/base.py",
+   "line": 237,
+   "text": "gpt-4",
+   "class": "not confirmed: docstring, storybook, tokenizer name or unclear"
+  },
+  {
+   "n": 43,
+   "repo": "corsairdev/corsair",
+   "modelId": "gemini-2.0-flash",
+   "status": "retired",
+   "file": "packages/studio/src/server/handlers/chat.ts",
+   "line": 193,
+   "text": "gemini-2.0-flash",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 44,
+   "repo": "coze-dev/coze-studio",
+   "modelId": "gpt-4o-2024-05-13",
+   "status": "retired",
+   "file": "helm/charts/opencoze/values.yaml",
+   "line": 128,
+   "text": "gpt-4o-2024-05-13",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 45,
+   "repo": "crewAIInc/crewAI",
+   "modelId": "dall-e-3",
+   "status": "retired",
+   "file": "lib/crewai-tools/tool.specs.json",
+   "line": 7733,
+   "text": "dall-e-3",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 46,
+   "repo": "dataelement/bisheng",
+   "modelId": "gpt-3.5-turbo",
+   "status": "retired",
+   "file": "src/frontend/client/src/components/Chat/Messages/Content/EditMessage.tsx",
+   "line": 100,
+   "text": "gpt-3.5-turbo",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 47,
+   "repo": "datawhalechina/hello-agents",
+   "modelId": "gpt-3.5-turbo",
+   "status": "retired",
+   "file": "Co-creation-projects/lcyting-StockSage-agent/HelloAgents Optimized/hello_agents/core/config.py",
+   "line": 12,
+   "text": "gpt-3.5-turbo",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 48,
+   "repo": "davila7/claude-code-templates",
+   "modelId": "claude-sonnet-4-5-20250929",
+   "status": "retired",
+   "file": "cli-tool/.claude/sandbox/cloudflare/launcher.ts",
+   "line": 265,
+   "text": "claude-sonnet-4-5",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 49,
+   "repo": "deepset-ai/haystack",
+   "modelId": "gpt-4",
+   "status": "retired",
+   "file": "releasenotes/notes/support-flattened-generation_kwargs-with-OpenAIResponsesChatGenerator-d4aa5b6c000b95a8.yaml",
+   "line": 16,
+   "text": "gpt-4",
+   "class": "not confirmed: docstring, storybook, tokenizer name or unclear"
+  },
+  {
+   "n": 50,
+   "repo": "emcie-co/parlant",
+   "modelId": "claude-3-5-sonnet-20241022",
+   "status": "retired",
+   "file": "src/parlant/adapters/nlp/anthropic_service.py",
+   "line": 495,
+   "text": "claude-3-5-sonnet-20241022",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 51,
+   "repo": "eosphoros-ai/DB-GPT",
+   "modelId": "grok-4",
+   "status": "retired",
+   "file": "packages/dbgpt-core/src/dbgpt/model/proxy/llms/xai.py",
+   "line": 27,
+   "text": "grok-4",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 52,
+   "repo": "google-gemini/gemini-cli",
+   "modelId": "gemini-3-pro-preview",
+   "status": "retired",
+   "file": "packages/cli/src/ui/components/triage/TriageDuplicates.tsx",
+   "line": 260,
+   "text": "gemini-3-pro-preview",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 53,
+   "repo": "google-gemini/gemini-fullstack-langgraph-quickstart",
+   "modelId": "gemini-2.0-flash",
+   "status": "retired",
+   "file": "backend/src/agent/configuration.py",
+   "line": 12,
+   "text": "gemini-2.0-flash",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 54,
+   "repo": "google/adk-python",
+   "modelId": "gemini-2.5-flash",
+   "status": "retired",
+   "file": "src/google/adk/optimization/gepa_root_agent_prompt_optimizer.py",
+   "line": 64,
+   "text": "gemini-2.5-flash",
+   "class": "hardcoded call or default, but Google reroutes this ID"
+  },
+  {
+   "n": 55,
+   "repo": "google/artemis",
+   "modelId": "gemini-2.5-flash",
+   "status": "retired",
+   "file": "artemis/config/constants.py",
+   "line": 113,
+   "text": "gemini-2.5-flash",
+   "class": "hardcoded call or default, but Google reroutes this ID"
+  },
+  {
+   "n": 56,
+   "repo": "harvard-edge/cs249r_book",
+   "modelId": "gemini-2.5-flash",
+   "status": "retired",
+   "file": "socratiq/src_shadow/js/libs/agents/custom-api-adapter.js",
+   "line": 322,
+   "text": "gemini-2.5-flash",
+   "class": "hardcoded call or default, but Google reroutes this ID"
+  },
+  {
+   "n": 57,
+   "repo": "headroomlabs-ai/headroom",
+   "modelId": "claude-sonnet-4-5-20250929",
+   "status": "retired",
+   "file": "headroom/integrations/_compress_backend.py",
+   "line": 22,
+   "text": "claude-sonnet-4-5-20250929",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 58,
+   "repo": "hindsightai/hindsight",
+   "modelId": "claude-sonnet-4-20250514",
+   "status": "retired",
+   "file": "hindsight-integrations/litellm/hindsight_litellm/wrappers.py",
+   "line": 1271,
+   "text": "claude-sonnet-4-20250514",
+   "class": "not confirmed: docstring, storybook, tokenizer name or unclear"
+  },
+  {
+   "n": 59,
+   "repo": "humanlayer/humanlayer",
+   "modelId": "claude-opus-4-20250514",
+   "status": "retired",
+   "file": "apps/riptide-ui/src/components/storybook/session-table.tsx",
+   "line": 51,
+   "text": "claude-opus-4-20250514",
+   "class": "not confirmed: docstring, storybook, tokenizer name or unclear"
+  },
+  {
+   "n": 60,
+   "repo": "iOfficeAI/AionUi",
+   "modelId": "gemini-1.5-flash",
+   "status": "retired",
+   "file": "packages/desktop/src/common/api/GeminiRotatingClient.ts",
+   "line": 51,
+   "text": "gemini-1.5-flash",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 61,
+   "repo": "khoj-ai/khoj",
+   "modelId": "imagen-3.0-generate-002",
+   "status": "retired",
+   "file": "src/khoj/utils/initialization.py",
+   "line": 123,
+   "text": "imagen-3.0-generate-002",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 62,
+   "repo": "kortix-ai/CompanyOS",
+   "modelId": "claude-sonnet-4-5-20250929",
+   "status": "retired",
+   "file": "apps/api/src/llm-gateway/wire.ts",
+   "line": 74,
+   "text": "claude-sonnet-4-5",
+   "class": "not confirmed: docstring, storybook, tokenizer name or unclear"
+  },
+  {
+   "n": 63,
+   "repo": "langchain-ai/langchain",
+   "modelId": "rerank-english-v2.0",
+   "status": "retired",
+   "file": "libs/langchain/langchain_classic/retrievers/document_compressors/cohere_rerank.py",
+   "line": 27,
+   "text": "rerank-english-v2.0",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 64,
+   "repo": "linshenkx/prompt-optimizer",
+   "modelId": "gpt-3.5-turbo",
+   "status": "retired",
+   "file": "packages/ui/src/services/PromptDataConverter.ts",
+   "line": 345,
+   "text": "gpt-3.5-turbo",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 65,
+   "repo": "lobehub/lobehub",
+   "modelId": "llama-3.1-8b-instant",
+   "status": "retired",
+   "file": "packages/model-bank/src/modelProviders/groq.ts",
+   "line": 6,
+   "text": "llama-3.1-8b-instant",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 66,
+   "repo": "mastra-ai/mastra",
+   "modelId": "llama-3.3-70b-versatile",
+   "status": "retired",
+   "file": "packages/cli/src/commands/init/utils.ts",
+   "line": 114,
+   "text": "groq/llama-3.3-70b-versatile",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 67,
+   "repo": "mem0ai/mem0",
+   "modelId": "llama3-70b-8192",
+   "status": "retired",
+   "file": "mem0-ts/src/oss/src/llms/groq.ts",
+   "line": 17,
+   "text": "llama3-70b-8192",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 68,
+   "repo": "meta-llama/llama-cookbook",
+   "modelId": "distil-whisper-large-v3-en",
+   "status": "retired",
+   "file": "end-to-end-use-cases/whatsapp_llama_4_bot/ec2_services.py",
+   "line": 67,
+   "text": "distil-whisper-large-v3-en",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 69,
+   "repo": "microsoft/RD-Agent",
+   "modelId": "gpt-3.5-turbo",
+   "status": "retired",
+   "file": "rdagent/scenarios/finetune/scen/utils.py",
+   "line": 18,
+   "text": "gpt-3.5-turbo",
+   "class": "not confirmed: docstring, storybook, tokenizer name or unclear"
+  },
+  {
+   "n": 70,
+   "repo": "microsoft/promptflow",
+   "modelId": "gpt-4-vision-preview",
+   "status": "retired",
+   "file": "src/promptflow-tools/promptflow/tools/openai_gpt4v.py",
+   "line": 19,
+   "text": "gpt-4-vision-preview",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 71,
+   "repo": "microsoft/unilm",
+   "modelId": "gpt-4-32k",
+   "status": "retired",
+   "file": "PFPO/data/openai_api_caller.py",
+   "line": 111,
+   "text": "gpt-4-32k",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 72,
+   "repo": "milind-soni/OpenMausBot",
+   "modelId": "gemini-2.5-pro",
+   "status": "retired",
+   "file": "server/drivers/acp/gemini.ts",
+   "line": 41,
+   "text": "gemini-2.5-pro",
+   "class": "hardcoded call or default, but Google reroutes this ID"
+  },
+  {
+   "n": 73,
+   "repo": "mlflow/mlflow",
+   "modelId": "gemini-2.5-flash",
+   "status": "retired",
+   "file": "mlflow/genai/scorers/google_adk/__init__.py",
+   "line": 57,
+   "text": "gemini-2.5-flash",
+   "class": "hardcoded call or default, but Google reroutes this ID"
+  },
+  {
+   "n": 74,
+   "repo": "n8n-io/n8n",
+   "modelId": "llama3-8b-8192",
+   "status": "retired",
+   "file": "packages/@n8n/nodes-langchain/nodes/llms/LmChatGroq/LmChatGroq.node.ts",
+   "line": 106,
+   "text": "llama3-8b-8192",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 75,
+   "repo": "omnigent-ai/omnigent",
+   "modelId": "claude-sonnet-4-20250514",
+   "status": "retired",
+   "file": "omnigent/llms/__init__.py",
+   "line": 12,
+   "text": "anthropic/claude-sonnet-4-20250514",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 76,
+   "repo": "onyx-dot-app/onyx",
+   "modelId": "dall-e-2",
+   "status": "retired",
+   "file": "backend/onyx/image_gen/providers/openai_img_gen.py",
+   "line": 20,
+   "text": "dall-e-2",
+   "class": "not confirmed: docstring, storybook, tokenizer name or unclear"
+  },
+  {
+   "n": 77,
+   "repo": "open-webui/open-webui",
+   "modelId": "imagen-3.0-generate-002",
+   "status": "retired",
+   "file": "backend/open_webui/utils/images/connections.py",
+   "line": 38,
+   "text": "imagen-3.0-generate-002",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 78,
+   "repo": "paperclipai/paperclip",
+   "modelId": "grok-4",
+   "status": "retired",
+   "file": "packages/shared/src/cloud-inference.ts",
+   "line": 233,
+   "text": "grok-4",
+   "class": "not confirmed: docstring, storybook, tokenizer name or unclear"
+  },
+  {
+   "n": 79,
+   "repo": "patchy631/ai-engineering-hub",
+   "modelId": "claude-sonnet-4-20250514",
+   "status": "retired",
+   "file": "open-agent-builder/app/api/execute-agent/route.ts",
+   "line": 39,
+   "text": "anthropic/claude-sonnet-4-20250514",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 80,
+   "repo": "pathwaycom/serviette",
+   "modelId": "embedding-001",
+   "status": "retired",
+   "file": "serviette/server/embedder.py",
+   "line": 211,
+   "text": "models/embedding-001",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 81,
+   "repo": "presenton/presenton",
+   "modelId": "gemini-2.5-flash",
+   "status": "retired",
+   "file": "servers/fastapi/constants/llm.py",
+   "line": 6,
+   "text": "models/gemini-2.5-flash",
+   "class": "hardcoded call or default, but Google reroutes this ID"
+  },
+  {
+   "n": 82,
+   "repo": "raga-ai-hub/RagaAI-Catalyst",
+   "modelId": "gpt-4",
+   "status": "retired",
+   "file": "ragaai_catalyst/redteaming/data_generator/scenario_generator.py",
+   "line": 90,
+   "text": "gpt-4",
+   "class": "not confirmed: docstring, storybook, tokenizer name or unclear"
+  },
+  {
+   "n": 83,
+   "repo": "rocketride-org/rocketride-server",
+   "modelId": "gemini-2.5-flash",
+   "status": "retired",
+   "file": "nodes/src/nodes/accessibility_describe/services.json",
+   "line": 18,
+   "text": "gemini-2.5-flash",
+   "class": "hardcoded call or default, but Google reroutes this ID"
+  },
+  {
+   "n": 84,
+   "repo": "rohitg00/ai-engineering-from-scratch",
+   "modelId": "claude-3-7-sonnet-20250219",
+   "status": "retired",
+   "file": "phases/17-infrastructure-and-production/25-security-secrets-audit/code/main.py",
+   "line": 108,
+   "text": "anthropic/claude-3.7-sonnet",
+   "class": "not confirmed: docstring, storybook, tokenizer name or unclear"
+  },
+  {
+   "n": 85,
+   "repo": "run-llama/llama_index",
+   "modelId": "claude-2.1",
+   "status": "retired",
+   "file": "llama-index-integrations/llms/llama-index-llms-anthropic/llama_index/llms/anthropic/base.py",
+   "line": 89,
+   "text": "claude-2.1",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 86,
+   "repo": "ruvnet/ruflo",
+   "modelId": "gemini-2.5-flash",
+   "status": "retired",
+   "file": "v3/goal_ui/supabase/functions/research-step/index.ts",
+   "line": 256,
+   "text": "google/gemini-2.5-flash",
+   "class": "hardcoded call or default, but Google reroutes this ID"
+  },
+  {
+   "n": 87,
+   "repo": "semantica-agi/semantica",
+   "modelId": "llama-3.1-8b-instant",
+   "status": "retired",
+   "file": "semantica/llms/groq.py",
+   "line": 40,
+   "text": "llama-3.1-8b-instant",
+   "class": "not confirmed: docstring, storybook, tokenizer name or unclear"
+  },
+  {
+   "n": 88,
+   "repo": "sgl-project/sglang",
+   "modelId": "sora-2",
+   "status": "retired",
+   "file": "python/sglang/multimodal_gen/runtime/entrypoints/openai/protocol.py",
+   "line": 102,
+   "text": "sora-2",
+   "class": "not confirmed: docstring, storybook, tokenizer name or unclear"
+  },
+  {
+   "n": 89,
+   "repo": "simstudioai/sim",
+   "modelId": "dall-e-3",
+   "status": "retired",
+   "file": "apps/sim/blocks/blocks/image_generator.ts",
+   "line": 291,
+   "text": "dall-e-3",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 90,
+   "repo": "simular-ai/Agent-S",
+   "modelId": "claude-3-7-sonnet-20250219",
+   "status": "retired",
+   "file": "gui_agents/s2/cli_app.py",
+   "line": 240,
+   "text": "claude-3-7-sonnet-20250219",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 91,
+   "repo": "slopus/happy",
+   "modelId": "gemini-2.5-pro",
+   "status": "retired",
+   "file": "packages/happy-cli/src/gemini/constants.ts",
+   "line": 20,
+   "text": "gemini-2.5-pro",
+   "class": "hardcoded call or default, but Google reroutes this ID"
+  },
+  {
+   "n": 92,
+   "repo": "spinabot/brigade",
+   "modelId": "claude-sonnet-4-5-20250929",
+   "status": "retired",
+   "file": "src/agents/media-understanding/anthropic-adapter.ts",
+   "line": 34,
+   "text": "claude-sonnet-4-5",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 93,
+   "repo": "trycua/cua",
+   "modelId": "claude-3-7-sonnet-20250219",
+   "status": "retired",
+   "file": "libs/python/agent/cua_agent/ui/gradio/app.py",
+   "line": 114,
+   "text": "anthropic/claude-3-7-sonnet-20250219",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 94,
+   "repo": "udecode/plate",
+   "modelId": "gemini-2.5-flash",
+   "status": "retired",
+   "file": "apps/www/src/lib/ai-route-guard.ts",
+   "line": 10,
+   "text": "google/gemini-2.5-flash",
+   "class": "hardcoded call or default, but Google reroutes this ID"
+  },
+  {
+   "n": 95,
+   "repo": "vibrantlabsai/ragas",
+   "modelId": "gemini-2.0-flash",
+   "status": "retired",
+   "file": "src/ragas/llms/base.py",
+   "line": 693,
+   "text": "gemini-2.0-flash",
+   "class": "not confirmed: docstring, storybook, tokenizer name or unclear"
+  },
+  {
+   "n": 96,
+   "repo": "waooAI/waoowaoo",
+   "modelId": "gemini-3-pro-image-preview",
+   "status": "retired",
+   "file": "src/lib/ai-providers/google/batch.ts",
+   "line": 88,
+   "text": "gemini-3-pro-image-preview",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 97,
+   "repo": "windmill-labs/windmill",
+   "modelId": "claude-sonnet-4-20250514",
+   "status": "retired",
+   "file": "backend/windmill-ai/src/providers/anthropic.rs",
+   "line": 1068,
+   "text": "claude-sonnet-4",
+   "class": "not confirmed: docstring, storybook, tokenizer name or unclear"
+  },
+  {
+   "n": 98,
+   "repo": "xtekky/gpt4free",
+   "modelId": "gemini-3-pro-preview",
+   "status": "retired",
+   "file": "g4f/Provider/needs_auth/GeminiCLI.py",
+   "line": 1037,
+   "text": "gemini-3-pro-preview",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 99,
+   "repo": "yikart/AiToEarn",
+   "modelId": "gemini-3.1-flash-image-preview",
+   "status": "retired",
+   "file": "project/aitoearn-backend/apps/aitoearn-ai/src/core/ai/image/image.service.ts",
+   "line": 245,
+   "text": "gemini-3.1-flash-image-preview",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 100,
+   "repo": "yusufkaraaslan/Skill_Seekers",
+   "modelId": "gemini-2.0-flash",
+   "status": "retired",
+   "file": "src/skill_seekers/cli/video_visual.py",
+   "line": 632,
+   "text": "gemini-2.0-flash",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 101,
+   "repo": "zhayujie/CowAgent",
+   "modelId": "gpt-3.5-turbo",
+   "status": "retired",
+   "file": "models/chatgpt/chat_gpt_bot.py",
+   "line": 100,
+   "text": "gpt-3.5-turbo",
+   "class": "hardcoded call or default to a retired ID"
+  },
+  {
+   "n": 102,
+   "repo": "zhouxiaoka/autoclip",
+   "modelId": "gemini-2.5-flash",
+   "status": "retired",
+   "file": "backend/core/llm_providers_parts/gemini.py",
+   "line": 36,
+   "text": "gemini-2.5-flash",
+   "class": "hardcoded call or default, but Google reroutes this ID"
+  }
+ ]
+}
