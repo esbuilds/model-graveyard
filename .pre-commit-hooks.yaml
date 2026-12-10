@@ -1,0 +1,23 @@
+# pre-commit hook: https://pre-commit.com
+#
+#   repos:
+#     - repo: https://github.com/esbuilds/model-graveyard
+#       rev: v0.1.1
+#       hooks:
+#         - id: model-graveyard
+#
+# pre-commit builds its own Node for language: node, so Python repos need no Node install.
+# `files` mirrors the scanner's default extensions, and `exclude` mirrors the lockfiles,
+# minified files and directories it skips when walking a tree (a named file is always
+# scanned, and pre-commit names every file it passes). test/precommit.test.ts keeps both
+# in step with src/scan.ts.
+- id: model-graveyard
+  name: model-graveyard
+  description: Find retired and soon-to-retire LLM model IDs in your code.
+  entry: model-graveyard
+  language: node
+  pass_filenames: true
+  require_serial: false
+  minimum_pre_commit_version: '3.2.0'
+  files: (?i)((^|/)(\.env[^/]*|dockerfile(\.[^/]*)?)|\.(js|jsx|ts|tsx|mjs|cjs|mts|cts|vue|svelte|astro|py|ipynb|rb|go|rs|java|kt|kts|scala|swift|php|cs|ex|exs|dart|lua|r|sh|bash|zsh|json|jsonc|json5|yaml|yml|toml|ini|cfg|conf|env|properties|tf|hcl|xml))$
+  exclude: (^|/)(node_modules|\.git|\.hg|\.svn|dist|build|out|\.next|\.nuxt|\.svelte-kit|\.turbo|\.cache|\.vercel|\.output|\.parcel-cache|\.yarn|\.pnpm-store|bower_components|coverage|vendor|venv|\.venv|site-packages|__pycache__|target|\.tox|\.mypy_cache|\.pytest_cache|\.ruff_cache|\.gradle|\.terraform|Pods|\.ipynb_checkpoints)/|(^|/)(package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|composer\.lock|Pipfile\.lock|packages\.lock\.json|go\.sum|bun\.lockb)$|(\.lock|\.min\.js|\.min\.mjs|\.min\.cjs|\.bundle\.js|\.map|\.snap)$
