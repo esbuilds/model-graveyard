@@ -199,7 +199,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: esbuilds/model-graveyard@v0.1.0
+      - uses: esbuilds/model-graveyard@v0.1.1
 ```
 
 The job fails when a model you call is already shut down, and each line that calls one gets an annotation in the pull request's "Files changed" tab. Models with a shutdown date are warnings and don't fail the build unless you set `fail-within`. The scheduled run matters: model IDs die on the provider's calendar, with no commit on your side.

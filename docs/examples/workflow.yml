@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: esbuilds/model-graveyard@v0.1.0
+      - uses: esbuilds/model-graveyard@v0.1.1
         with:
           fail-within: 30 # also fail on models shutting down in the next 30 days
 
@@ -32,7 +32,7 @@ jobs:
       security-events: write
     steps:
       - uses: actions/checkout@v4
-      - uses: esbuilds/model-graveyard@v0.1.0
+      - uses: esbuilds/model-graveyard@v0.1.1
         with:
           sarif-file: model-graveyard.sarif
       # Upload even when the scan step failed, which is exactly when there is something to see.
@@ -49,6 +49,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0 # --changed needs the merge-base with the base branch
-      - uses: esbuilds/model-graveyard@v0.1.0
+      - uses: esbuilds/model-graveyard@v0.1.1
         with:
           changed: true

@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "model-graveyard"
 # Same version as the npm package. test/python.test.ts fails when they differ.
-version = "0.1.0"
+version = "0.1.1"
 description = "Find retired and soon-to-retire LLM model IDs in your code. Python install of the model-graveyard CLI, with Node bundled."
 readme = "README.md"
 license = "MIT"
