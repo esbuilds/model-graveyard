@@ -1,6 +1,6 @@
 # Draft launch posts
 
-Numbers are from the corrected run (`stats.json`, `review.json`, scan of 2026-12-09, rerun at the same commits after the scanner fixes). https://esbuilds.github.io/model-graveyard/ is https://esbuilds.github.io/model-graveyard/ (live once the census-page workflow has run) and https://github.com/esbuilds/model-graveyard is https://github.com/esbuilds/model-graveyard. If a post goes out after Friday, change "this Friday" to "on December 11".
+Numbers are from the corrected run (`stats.json`, `review.json`, scan of 2026-12-09, rerun at the same commits after the scanner fixes). The census used the 0.1.0 scanner. 0.1.1 also catches bare config values such as `MODEL=o3`, so the census counts are a floor. https://esbuilds.github.io/model-graveyard/ is https://esbuilds.github.io/model-graveyard/ (live once the census-page workflow has run) and https://github.com/esbuilds/model-graveyard is https://github.com/esbuilds/model-graveyard. The HN comment is written for Friday, December 11 ("today"). If a post goes out on another day, change "this Friday" / "today" to "on December 11". The hook note and the diff in the HN comment are real output from 0.1.1 (the diff was run with `--today 2026-12-11`).
 
 The line-by-line review was done with AI agents and spot-checked by hand. The posts say "we read" and "checked by reading the line" rather than "I read every line" for that reason. Adjust if you want a different framing.
 
@@ -24,7 +24,7 @@ https://esbuilds.github.io/model-graveyard/
 
 3/ Models that are already gone show up even more. 248 of 286 repos contain a retired ID, and gpt-4 alone is in 166. In 67 a retired model is a default or hardcoded call outside tests and examples.
 
-4/ The scanner is model-graveyard. No config, no API key. It lists each dead or dying ID with file, line and replacement, exits 1 in CI when you call a model that's gone, and `--fix` prints the diff to swap them.
+4/ The scanner is model-graveyard. It lists each dead or dying ID with file, line and replacement, fails CI when you call a model that's gone, and `--fix` prints the diff. A Claude Code hook stops agents from writing dead IDs in the first place. Bedrock, Azure and Vertex IDs get their own dates.
 
 npx model-graveyard .
 
@@ -38,19 +38,36 @@ npx model-graveyard .
 
 **First comment:**
 
-Providers retire models on their own schedule, so the breakage arrives without a commit on your side. Coding agents make it more common, because they write model names from training data that is a year or more old.
+OpenAI shuts down gpt-5, gpt-5-mini, gpt-5-nano, gpt-5-pro, o3 and o3-pro in the API today. Code that still sends one of those names starts failing with no commit on your side, and coding agents keep writing them, because that's what they learned in training.
 
-`npx model-graveyard .` scans source and config for model IDs that are shut down or have a shutdown date, and prints the file, the line and the replacement. It exits 1 when you call a model that is already gone, so it works as a CI step, and `--fix` prints a diff that swaps the dead IDs (`--write` applies it). There is also an MCP tool and a Claude Code hook, so an agent can check an ID before it writes it. No dependencies and no API key. Dates come from the deprecations-rss feed, with a snapshot bundled for offline use.
+model-graveyard checks model IDs before they ship. For agents, the useful part is the Claude Code hook. When an agent writes a model ID with a shutdown date, the hook hands it this note before the edit lands (real output, `install-hook` to set it up):
 
-The timing is because OpenAI shuts down gpt-5, gpt-5-mini, gpt-5-nano, gpt-5-pro, o3 and o3-pro in the API on December 11. To see how much code that touches, we scanned 286 popular repos (10k+ stars, pushed in the last year, with an OpenAI, Anthropic or Google SDK in a manifest):
+```
+model-graveyard: this edit to summarize.py writes a model ID with a shutdown date.
+- gpt-5-mini, OpenAI: shuts down 2026-12-11 (in 1 day); use gpt-6.1-terra
+Model names from training data are often retired. Unless the user asked for this exact ID, switch to the replacement.
+```
 
-- 192 mention an ID that shuts down on the 11th. Reading the flagged lines, 44 hardcode one as a default or a direct call (18 in shipped code, 26 in examples and scripts).
-- 248 contain an ID that is already shut down, and gpt-4 is in 166. In 67 a retired model is a default or hardcoded call outside tests and examples.
-- 65% of flagged locations are in tests and fixtures and 27% in model catalogs. The raw counts overstate the damage, which is why the hand-checked floor sits next to them.
+For code that already has them, `npx model-graveyard .` lists each dead or dying ID with file, line and replacement, and exits 1 when you call a model that's already gone. `--fix` prints the diff, including bare config values:
 
-The census was also a test of the scanner, and it failed in two places. Short IDs matched things that are not calls: `startswith(("o1", "o3", "gpt-5"))`, docstrings, help text. Of 102 such hits outside tests, 34 were not references. And it called gemini-2.5-pro and gemini-2.5-flash retired, when Google routes those requests to a newer model. We fixed both, reran all 286 repos at the same commits, and checked that no line we had confirmed as a real call dropped out. 26 of the 34 false positives are gone. The rest are plain prefix lists like `["o", "gpt-5"]`, which look the same as a list of models. In a random sample of 60 findings, misses went from 5 to 1 (an Azure deployment named after an OpenAI model).
+```
+-MODEL = "gpt-4-turbo"
++MODEL = "gpt-5.6-sol"
+--- a/config.yaml
++++ b/config.yaml
+-model: o3
++model: gpt-6.2-sol
+```
 
-Census page: https://esbuilds.github.io/model-graveyard/. Method, per-repo data and every review decision are in the repo under launch/census. The page shows aggregates only, and we did not open issues on any of the scanned projects.
+Things I cared about getting right:
+
+- Cloud platforms keep their own dates. Bedrock serves claude-opus-4-1 until 2027 although Anthropic shut it down in August, so `us.anthropic.claude-opus-4-1-...-v1:0` is judged by Bedrock's date, never Anthropic's. Same for Azure, Vertex, Fireworks, Together and Groq IDs. Where Bedrock or Azure list different dates per Region or version, it uses the last one, so a model still running somewhere doesn't fail your build.
+- Coverage beyond the usual three: Bedrock, Azure, Vertex, Mistral, DeepSeek, Together, Groq, Fireworks, Perplexity, xAI and Cohere, about 930 models. Each provider page has a generator that refuses to run if the page layout changes, and a daily job opens an issue when data drifts.
+- It tries hard not to cry wolf. `startswith("gpt-4")`, docstrings, prose and links to docs pages are skipped. When a status is inferred rather than listed (gpt-4o's undated ID, whose every snapshot OpenAI lists for January 14), it says so.
+
+It runs as a CLI, a GitHub Action with PR annotations and SARIF, a pre-commit hook (works in Python repos without Node installed), an MCP server, or a Claude Code plugin. No runtime dependencies, no API key. Data comes from the deprecations-rss feed plus those generators, with a snapshot bundled for offline use.
+
+To see how much code today's shutdown touches, we also scanned 286 popular repos (10k+ stars, an OpenAI, Anthropic or Google SDK in a manifest). 44 hardcode one of today's IDs as a default or a direct call, and 248 contain an ID that's already gone. Method, data and every review decision: https://esbuilds.github.io/model-graveyard/. We didn't open issues on any of those projects.
 
 I'd like to hear about false positives in your code, and about providers whose retirements are missing.
 
