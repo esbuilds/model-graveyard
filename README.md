@@ -127,7 +127,7 @@ Source and config files: JavaScript and TypeScript, Python, Go, Ruby, Rust, Java
 The scanner looks for model IDs your code would send, and tries hard to leave out mentions:
 
 - In source code an ID counts when it is a string literal: `model: "gpt-4"`. Prose inside a string (`"falls back from gpt-4 to ..."`) and comments are left alone.
-- In config and shell files (YAML, TOML, `.env`, Dockerfile, `.sh`, Terraform) a bare value counts too: `model: gpt-4`, `MODEL=gpt-4`, `--model gpt-4`.
+- In config and shell files (YAML, TOML, `.env`, Dockerfile, `.sh`, Terraform) a bare value counts too: `model: gpt-4`, `MODEL=gpt-4`, `--model gpt-4`. That includes short IDs when they are the whole value of a model setting: `MODEL=o3`, `fallback_model: o3`, `llm -m o3`, and `- o3` under a `models:` key.
 - In notebooks only code cells are read. Markdown cells and saved outputs are not.
 - Prefix checks (`model.startsWith("gpt-4")`), regexes, and links to docs or news pages are not calls and are skipped. A URL that points at an API host is read.
 - Capitalised names such as `GPT-4` are prose. Model IDs are lowercase.
@@ -148,19 +148,26 @@ Matching understands the spellings gateways and cloud platforms use:
 | --- | --- |
 | `models/gemini-2.0-flash` | `gemini-2.0-flash` |
 | `openai/gpt-4-turbo` | `gpt-4-turbo` |
-| `us.anthropic.claude-3-haiku-20240307-v1:0` | `claude-3-haiku-20240307` |
-| `claude-3-5-sonnet@20240620` | `claude-3-5-sonnet-20240620` |
+| `us.anthropic.claude-3-haiku-20240307-v1:0`, `bedrock/...` | AWS Bedrock's own listing (see below) |
+| `claude-3-5-sonnet@20240620`, `vertex_ai/...` | Google Vertex's own listing |
+| `azure/gpt-5` | Azure's own listing |
 | `ft:gpt-3.5-turbo-0125:acme::abc123` | `gpt-3.5-turbo-0125` |
 | `claude-sonnet-4-5`, `claude-3-5-sonnet-latest` | the dated Anthropic snapshot |
 | `anthropic/claude-3.5-sonnet` (OpenRouter) | the dated Anthropic snapshot |
+| `o1-mini-2024-09-12` (a snapshot the provider never listed) | `o1-mini`, when that model is shut down. Marked as inferred |
 
-A model ID has to appear as a whole token. `gpt-4` does not match inside `gpt-4o-mini`. IDs that are also ordinary words (`command`, `whisper`, `ada`, `o1`) only count when they are quoted on their own on a line that mentions `model` or `engine`.
+A model ID has to appear as a whole token. `gpt-4` does not match inside `gpt-4o-mini`. IDs that are also ordinary words or very short (`command`, `whisper`, `ada`, `o1`, `o3`) count when they are quoted on their own on a line that mentions `model` or `engine`, when they are the whole value of a model setting in a config or shell file, or when they are quoted in a list or catalog within three lines of an ID that counts on its own.
+
+Some results are a reading of the provider's page rather than a row it lists for that exact ID. Those carry an `inferred` reason in JSON and say so in the report. Today that covers dated snapshots of shut-down models, the old short aliases `claude-2` and `claude-instant-1`, and `gpt-4o`, `gpt-4o-mini`, `gpt-4.1` and `gpt-4.1-mini`: OpenAI lists every remaining snapshot of each for shutdown on 2027-01-14, so the undated ID has nothing left to point to.
 
 Groq and Fireworks host other labs' open-weight models and retire them on their own schedule. Their entries only match the ID as that host writes it (`llama3-70b-8192`, `groq/llama3-70b-8192`). `deepseek-ai/DeepSeek-R1-Distill-Llama-70B` on another host is not flagged because Groq dropped its copy.
 
-### Azure and Vertex
+### Bedrock, Azure and Vertex
 
-Azure and Google Vertex resell OpenAI and Anthropic models under the same IDs but retire them on their own dates. To keep an OpenAI user from seeing Azure dates, both are left out unless you ask:
+AWS Bedrock, Azure and Google Vertex serve OpenAI, Anthropic and Google models under the same or similar IDs, but retire them on their own dates. Bedrock kept `claude-opus-4-1` running months after Anthropic shut it down, for example.
+
+- An ID written in a platform's own form (`us.anthropic.claude-...-v1:0`, `bedrock/...`, `azure/...`, `vertex_ai/...`, `publishers/...`, `name@version`) is judged by that platform's listing only. If the platform lists no date for it, it is not reported, and `check` shows the first-party date as context. A first-party date never fails a build that targets a platform.
+- A plain ID (`gpt-5`) is judged by the first-party provider. To see Azure or Vertex dates for plain IDs, for example when an Azure deployment is named after the model, ask for them:
 
 ```sh
 npx model-graveyard . --provider azure
