@@ -469,7 +469,15 @@ export function formatStepSummary(report: ScanReport, feed: Feed, opts: GithubOp
   return out.join('\n');
 }
 
-const PLATFORM_NAMES: Record<string, string> = { awsbedrock: 'AWS Bedrock', azure: 'Azure', googlevertex: 'Google Vertex' };
+const PLATFORM_NAMES: Record<string, string> = {
+  awsbedrock: 'AWS Bedrock',
+  azure: 'Azure',
+  googlevertex: 'Google Vertex',
+  fireworksai: 'Fireworks AI',
+  togetherai: 'Together AI',
+  groq: 'Groq',
+  deepinfra: 'DeepInfra',
+};
 
 /** Plain wording for CheckResult.inferred reasons. */
 export const INFERRED: Record<string, string> = {

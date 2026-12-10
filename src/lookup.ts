@@ -166,6 +166,11 @@ export function platformOf(id: string): string | null {
   if (/^(azure|azure_ai)\//.test(base)) return 'azure';
   if (/^(vertex_ai|vertex_ai_beta|vertex)\//.test(base) || base.includes('publishers/')) return 'googlevertex';
   if (/^bedrock\//.test(base) || base.startsWith('arn:aws:bedrock')) return 'awsbedrock';
+  // Hosts that run their own copies of open-weight models and retire them on their own schedule.
+  if (/^(accounts\/fireworks\/|fireworks_ai\/|fireworks\/)/.test(base)) return 'fireworksai';
+  if (/^(together_ai|together)\//.test(base)) return 'togetherai';
+  if (/^groq\//.test(base)) return 'groq';
+  if (/^deepinfra\//.test(base)) return 'deepinfra';
   const last = base.slice(base.lastIndexOf('/') + 1);
   if (BEDROCK_VENDOR.test(last.replace(BEDROCK_REGION, ''))) return 'awsbedrock';
   if (/^[a-z][a-z0-9.-]*@[a-z0-9.-]+$/.test(last)) return 'googlevertex';

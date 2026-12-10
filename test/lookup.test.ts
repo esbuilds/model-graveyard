@@ -153,9 +153,29 @@ describe('ID normalization', () => {
     expect(platformOf('azure_ai/gpt-4o')).toBe('azure');
     expect(platformOf('publishers/anthropic/models/claude-3-haiku@20240307')).toBe('googlevertex');
     expect(platformOf('gemini-1.5-pro@002')).toBe('googlevertex');
+    expect(platformOf('accounts/fireworks/models/devstral-small-2505')).toBe('fireworksai');
+    expect(platformOf('together_ai/openai/gpt-oss-120b')).toBe('togetherai');
+    expect(platformOf('groq/llama3-70b-8192')).toBe('groq');
     for (const id of ['gpt-5', 'openai/gpt-5', 'anthropic/claude-3.5-sonnet', 'models/gemini-pro', 'ft:gpt-4o-mini-2024-07-18:acme::x']) {
       expect(platformOf(id)).toBeNull();
     }
+  });
+
+  it('judges host-prefixed IDs by the host, never by the model maker', () => {
+    // Mistral retired its own devstral-small-2505; that says nothing about Fireworks' copy.
+    expect(check('devstral-small-2505', ['all']).provider).toBe('Mistral');
+    expect(check('accounts/fireworks/models/devstral-small-2505').status).toBe('not_listed');
+    expect(check('groq/gpt-4-turbo').status).toBe('not_listed');
+    expect(check('groq/llama3-70b-8192').provider).toBe('Groq');
+    // Together writes Hugging Face names that other hosts serve too: only its own prefix counts.
+    expect(check('openai/gpt-oss-120b').provider).not.toBe('Together AI');
+    expect(check('together_ai/openai/gpt-oss-120b').provider).toBe('Together AI');
+  });
+
+  it('reads OpenRouter variant suffixes and Vertex v2 naming', () => {
+    expect(check('anthropic/claude-3.5-sonnet:beta')).toMatchObject({ modelId: 'claude-3-5-sonnet-20241022', status: 'retired' });
+    expect(idVariants('claude-3-5-sonnet-v2')).toContain('claude-3-5-sonnet-20241022');
+    expect(idVariants('anthropic.claude-3-sonnet-20240229-v1')).toContain('anthropic.claude-3-sonnet-20240229-v1:0');
   });
 
   it('marks a dated snapshot of a shut-down model as shut down, and says it inferred that', () => {
