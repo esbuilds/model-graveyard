@@ -662,11 +662,18 @@ Data: bundled snapshot from 2026-12-05 (live refresh timed out), 486 models trac
 
 Data more than 30 days old is called out on that line. To read the feed from a mirror, set `MODEL_GRAVEYARD_FEED_URL`.
 
-A small supplement (`data/supplement.json`) covers models that were shut down before the feed began and that providers have since removed from their pages, such as the Gemini 1.5 family. Each entry cites an official source.
+The feed doesn't cover every provider, and it never revises a row once it has one. Two files in `data/` fill the gaps, and both ship in the package:
+
+- `data/supplement-generated.json` is built by `node scripts/data/generate.mjs --write` from the official pages of AWS Bedrock, Mistral, Together AI, DeepSeek, Perplexity, Google Vertex (Gemini), xAI and Azure, plus Gemini API and Anthropic rows the feed misses. Each generator checks that the table or sentence it reads is still on the page and stops if it isn't. Its `overrides` correct feed rows that went stale, each with the page and the reason.
+- `data/supplement.json` is written by hand: models shut down before the feed began (the Gemini 1.0 and 1.5 families), old aliases, and rows marked `inferred`. Each entry cites an official source.
+
+Where Bedrock lists different dates per Region, or Azure per model version, the date used is the last one: the day the model is gone everywhere. The per-Region and per-version dates are in the row's note. A date in this tool can fail a build, so it has to be true for every deployment.
+
+A scheduled workflow (`.github/workflows/data-check.yml`) compares the live feed and every provider page with this data each day and opens an issue when something drifts. It never writes data itself.
 
 Limits worth knowing:
 
-- AWS Bedrock and Mistral aren't in the feed yet. Bedrock IDs for Anthropic models are matched against Anthropic's own dates, which can differ from Bedrock's.
+- Hosts that list IDs as Hugging Face names (Together AI) only match behind their own prefix (`together_ai/...`), because other hosts serve the same names on other schedules.
 - Google publishes "earliest possible" shutdown dates. A Google model can outlive the date shown.
 - An ID that belongs to another vendor but reuses a known name (`assemblyai/tts-1`), or an Azure deployment that happens to be named after a model, is matched against the first-party model.
 - `.gitignore` support covers the everyday syntax (comments, `!`, `/`, `*`, `**`, `?`, character classes). `.git/info/exclude` and the global gitignore are not read.
