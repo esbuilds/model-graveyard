@@ -5,6 +5,6 @@
   "license": "MIT",
   "type": "module",
   "dependencies": {
-    "model-graveyard": "0.1.0"
+    "model-graveyard": "0.1.1"
   }
 }
