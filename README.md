@@ -37,7 +37,7 @@ That is the output in a pipe or a CI log. In a terminal it is colored. No instal
 
 Three ways to use it:
 
-- [Scan a codebase](#cli) from the command line or in [CI](#github-actions)
+- [Scan a codebase](#cli) from the command line or in [CI](#ci), with annotations, SARIF and waivers
 - [Warn Claude Code](#claude-code-hook) the moment it writes a retired ID
 - [Let any agent check an ID](#mcp-server) before it writes it, over MCP
 
@@ -69,7 +69,12 @@ model-graveyard install-hook      # add the Claude Code hook (see below)
 
 | Flag | What it does |
 | --- | --- |
-| `--json` | Machine-readable output |
+| `--format <name>` | `text` (default), `json`, `sarif` or `github`. See "CI" below |
+| `--json` | Same as `--format json` |
+| `--sarif-file <path>` | Also write SARIF to this file, whatever `--format` prints |
+| `--no-annotations` | In GitHub Actions, don't add annotations or a job summary to the text report |
+| `--changed [ref]` | Only report lines added or changed since the merge-base with `ref` |
+| `--config <path>` / `--no-config` | Read another config file, or none |
 | `--fail-within <days>` | Also exit 1 when a model shuts down within this many days. Off by default, so only already-retired models fail the run |
 | `--fix` | Print a unified diff that swaps retired IDs for their listed replacement. Writes nothing |
 | `--write` | With `--fix`: change the files |
@@ -82,33 +87,9 @@ model-graveyard install-hook      # add the Claude Code hook (see below)
 | `--today <YYYY-MM-DD>` | Evaluate as of a date, to see what breaks next quarter |
 | `--no-color` | Plain output. `NO_COLOR=1` does the same, and output that is not a terminal is always plain. `FORCE_COLOR=1` turns color on in CI logs |
 
-Exit codes: `0` nothing has retired (warnings may still print), `1` at least one model you call has already been retired, or one shuts down within `--fail-within` days if you set that flag, `2` usage or runtime error.
+Exit codes: `0` nothing has retired (warnings may still print), `1` at least one model you call has already been retired, or one shuts down within `--fail-within` days if you set that flag, `2` usage, config or runtime error. The exit code is the same whatever `--format` you pick, and waived findings never count toward it.
 
 Models that shut down within 30 days are always listed as warnings. They do not fail the run unless you pass `--fail-within 30`.
-
-### GitHub Actions
-
-```yaml
-# .github/workflows/model-graveyard.yml
-name: model-graveyard
-on:
-  pull_request:
-  schedule:
-    - cron: '0 9 * * 1' # Mondays, so a new retirement shows up even when nobody touched the code
-jobs:
-  scan:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npx -y model-graveyard .
-```
-
-The job fails when a model you call is already shut down. Models with a shutdown date in the next 30 days are printed as warnings and don't fail the build. Add `--fail-within 30` to the command if you want those to fail it too. The scheduled run matters: model IDs die on the provider's calendar, with no commit on your side.
-
-Any other CI works the same way, since it is one command with an exit code. Add `--json` to feed the result to something else.
 
 ### Checking one ID
 
@@ -166,6 +147,108 @@ Azure and Google Vertex resell OpenAI and Anthropic models under the same IDs bu
 npx model-graveyard . --provider azure
 npx model-graveyard . --provider all
 ```
+
+## CI
+
+### GitHub Action
+
+```yaml
+# .github/workflows/model-graveyard.yml
+name: model-graveyard
+on:
+  pull_request:
+  schedule:
+    - cron: '0 9 * * 1' # Mondays, so a new retirement shows up even when nobody touched the code
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: esbuilds/model-graveyard@v0.1.0
+```
+
+The job fails when a model you call is already shut down, and each line that calls one gets an annotation in the pull request's "Files changed" tab. Models with a shutdown date are warnings and don't fail the build unless you set `fail-within`. The scheduled run matters: model IDs die on the provider's calendar, with no commit on your side.
+
+| Input | Default | What it does |
+| --- | --- | --- |
+| `paths` | `.` | Files and directories to scan, separated by spaces |
+| `fail-within` | empty | Also fail on models shutting down within this many days |
+| `format` | `github` | `text`, `json`, `sarif` or `github` |
+| `sarif-file` | empty | Also write SARIF here, for `github/codeql-action/upload-sarif` |
+| `changed` | `false` | Only report lines the pull request adds or changes |
+| `version` | this release | The npm version to run |
+| `args` | empty | Extra flags, for example `--provider all` |
+
+The action runs `npx --yes model-graveyard@<version>`, so it needs Node 20 or later on the runner. GitHub-hosted runners have it. [docs/examples/workflow.yml](docs/examples/workflow.yml) has three jobs to copy: the basic one, one that uploads SARIF to code scanning, and a pull-request-only one with `changed`.
+
+Any other CI works the same way, since it is one command with an exit code. Add `--json` or `--format sarif` to feed the result to something else.
+
+### Annotations
+
+`--format github` prints one workflow command per finding, then a one-line summary:
+
+```
+::error file=src/chat.ts,line=8,col=13,endColumn=24,title=Retired model%3A gpt-4-turbo::gpt-4-turbo (OpenAI) shut down 2026-10-23 (43 days ago). Use gpt-5.6-sol. Source: https://platform.openai.com/docs/deprecations#past-deprecations
+::warning file=src/chat.ts,line=13,col=28,endColumn=33,title=Model shutting down%3A gpt-5::gpt-5 (OpenAI) shuts down 2026-12-11 (in 6 days). Use gpt-6.2-sol. Source: https://platform.openai.com/docs/deprecations#upcoming-deprecations
+model-graveyard: 1 retired, 1 retiring, 0 deprecated or rerouted (2 references). Exit code 1.
+```
+
+- `::error` is for findings that fail the run: retired models, and retiring ones inside `--fail-within`.
+- `::warning` is for any other model with a shutdown date, however far off. A date a year out is still a date someone has to plan for.
+- `::notice` is for deprecated models with no date, rerouted models, and waived findings.
+
+Errors print first. GitHub shows only the first 10 annotations of each level per step, so on a large backlog use SARIF or `--changed` as well.
+
+When the plain text report runs inside GitHub Actions (`GITHUB_ACTIONS=true`), it prints the same annotations after the report, so `npx model-graveyard .` needs no extra flag. Both the text and github formats also add a table of models to the job summary page. `--no-annotations` turns both off.
+
+### SARIF and code scanning
+
+`--format sarif` prints SARIF 2.1.0, and `--sarif-file <path>` writes it next to whatever else you print. It has one rule per status: `retired-model` (error), `retiring-model` (warning), `deprecated-model` and `rerouted-model` (note). A retiring model inside `--fail-within` is raised to error. Each result has the file path relative to the repository root, line and column, and a message that names the model, provider, date, replacement and the provider's notice. The notice's URL is also in the result's `properties.url`. Waived findings stay in the file with a suppression that carries the waiver's reason. The output is checked against the OASIS 2.1.0 schema in the tests.
+
+Code scanning keeps findings open across runs until the line is fixed, which suits a backlog better than annotations do. Upload with `github/codeql-action/upload-sarif` under `if: always()`, since the scan step fails exactly when there is something to upload.
+
+### Config file
+
+Put `.model-graveyard.json` in the repository. It is read from the working directory or the nearest parent, up to the git root. Outside a repository only the working directory is checked.
+
+```json
+{
+  "ignore": ["tests/**", "**/*.snap.json", "fixtures"],
+  "providers": ["openai", "anthropic"],
+  "failWithin": 30,
+  "waivers": [
+    {
+      "model": "gpt-4-turbo",
+      "paths": ["services/legacy/**"],
+      "reason": "migrating in PLAT-412",
+      "expires": "2027-03-31"
+    }
+  ]
+}
+```
+
+| Key | What it does |
+| --- | --- |
+| `ignore` | Globs for files to leave out, relative to the config file. They work like `.gitignore`: a glob without a `/` matches at any depth, and one that matches a directory covers everything in it |
+| `providers` | Same as `--provider` |
+| `failWithin` | Same as `--fail-within` |
+| `waivers` | Findings to accept for now, see below |
+
+Flags beat the file: `--provider` replaces `providers`, `--fail-within` replaces `failWithin`. `--config <path>` reads another file and `--no-config` reads none. Unknown keys, bad dates and missing fields stop the run with exit code 2 and a message that names the key. The config file itself is never scanned.
+
+### Waivers
+
+A waiver accepts one model, optionally only under some paths, until a date. `model` matches the provider's ID or the ID as written in the code, ignoring case. `reason` and `expires` are required, so every waiver says why and when to look again.
+
+Waived findings still print, marked `waived until 2027-03-31: migrating in PLAT-412`, and they don't affect the exit code through the `expires` date. From the next day the waiver no longer applies: its findings count again, and the report says `Waiver for gpt-4-turbo expired on 2027-03-31 (migrating in PLAT-412). Its findings count again.` In `--format github` that line is a warning annotation on the config file, in SARIF it is a tool notification, and with `--json` or `--format sarif` it also goes to stderr. Try a date with `--today 2027-04-01`.
+
+### Only the lines a change touches
+
+`--changed [ref]` reports only findings on lines added or changed since the merge-base of `ref` and `HEAD`. Uncommitted edits count, and so does every line of a file git doesn't track yet. Without a ref it uses `origin/HEAD`, then `origin/main`, then `main`. `--changed=<ref>` always reads the value as a ref; `--changed <word>` treats the word as a path when a file or directory by that name exists.
+
+It runs `git diff -U0 --merge-base`, so it needs git 2.30 or later and enough history to find the merge-base. In GitHub Actions, check out with `fetch-depth: 0`. The action's `changed: true` fetches the pull request's base branch itself and passes `--changed=origin/<base>`.
+
+Use it on pull requests so old code doesn't block new work, and keep a scheduled full scan so the old code still gets looked at.
 
 ## Fixing what it finds
 
