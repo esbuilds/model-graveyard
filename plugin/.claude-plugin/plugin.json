@@ -1,0 +1,17 @@
+{
+  "name": "model-graveyard",
+  "displayName": "model-graveyard",
+  "version": "0.1.0",
+  "description": "Warns Claude when an edit writes a retired or soon-to-retire LLM model ID, and gives it check_model and suggest_fix MCP tools to look an ID up first.",
+  "author": {
+    "name": "esbuilds",
+    "url": "https://github.com/esbuilds"
+  },
+  "homepage": "https://github.com/esbuilds/model-graveyard#claude-code-plugin",
+  "repository": "https://github.com/esbuilds/model-graveyard",
+  "license": "MIT",
+  "keywords": ["llm", "model", "deprecation", "openai", "anthropic", "gemini", "mcp", "hook"],
+  "network": {
+    "hosts": ["raw.githubusercontent.com", "registry.npmjs.org"]
+  }
+}
