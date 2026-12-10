@@ -18,6 +18,8 @@ if (!existsSync(join(root, 'node_modules', 'tsup'))) {
   for (const key of Object.keys(env)) {
     if (/^npm_config_(global|location|prefix)$/i.test(key)) delete env[key];
   }
-  execSync('npm ci --ignore-scripts --include=dev --no-audit --no-fund', { cwd: root, stdio: 'inherit', env });
+  execSync('npm ci --ignore-scripts --include=dev --no-audit --no-fund', { cwd: root, stdio: ['inherit', 2, 'inherit'], env });
 }
-execSync('npm run build', { cwd: root, stdio: 'inherit' });
+// Build output goes to stderr: `npm pack --json` and `npm publish --json` print JSON on stdout,
+// and npm runs prepare inside them.
+execSync('npm run build', { cwd: root, stdio: ['inherit', 2, 'inherit'] });

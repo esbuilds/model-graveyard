@@ -16,12 +16,19 @@ function git(args: string[], cwd: string) {
   return { ok: res.status === 0, out: res.stdout, err: res.stderr.trim() };
 }
 
+/**
+ * One spelling per file, so git's paths and the scanner's paths compare equal. The native
+ * realpath expands Windows 8.3 names (C:\\Users\\RUNNER~1) that git never prints, and Windows
+ * paths compare without case.
+ */
 function real(path: string): string {
+  let out: string;
   try {
-    return realpathSync(path);
+    out = realpathSync.native(path);
   } catch {
-    return resolve(path);
+    out = resolve(path);
   }
+  return process.platform === 'win32' ? out.toLowerCase() : out;
 }
 
 /** Undoes git's C-style quoting of unusual paths, for example "b/caf\303\251.ts". */
