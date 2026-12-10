@@ -89,7 +89,7 @@ describe('mcp server', () => {
 
   it('uses the provider argument', async () => {
     const res = await client.callTool({ name: 'check_model', arguments: { id: 'gpt-4o', provider: 'azure' } });
-    expect(res.structuredContent).toMatchObject({ provider: 'Azure', shutdownDate: '2027-01-14' });
+    expect(res.structuredContent).toMatchObject({ provider: 'Azure', shutdownDate: '2027-04-14' });
   });
 
   it('rejects a missing id', async () => {

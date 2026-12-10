@@ -59,10 +59,8 @@ describe('false positives found on real repos', () => {
     const bedrock = `'https://bedrock-runtime.us-east-1.amazonaws.com/model/anthropic.claude-3-sonnet-20240229-v1%3A0/invoke',`;
     // The ID in the URL is read as a Bedrock ID, so Anthropic's own shutdown date is not applied to it.
     const found = scanFileText('provider.test.ts', bedrock, feed, { today });
-    expect(found.every((f) => f.result.provider === 'AWS Bedrock')).toBe(true);
-    expect(checkModel(feed, 'anthropic.claude-3-sonnet-20240229-v1:0', { today }).alsoListed).toContainEqual(
-      expect.objectContaining({ provider: 'Anthropic', modelId: 'claude-3-sonnet-20240229' }),
-    );
+    expect(found).toHaveLength(1);
+    expect(found[0]!.result).toMatchObject({ provider: 'AWS Bedrock', modelId: 'anthropic.claude-3-sonnet-20240229-v1:0' });
     expect(code(`fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash")`)).toHaveLength(1);
     expect(code(`const ws = "wss://api.openai.com/v1/realtime?model=gpt-4o-realtime-preview";`)).toEqual(['gpt-4o-realtime-preview']);
   });
@@ -192,9 +190,14 @@ describe("hosts of other labs' models", () => {
       'qwen/qwen3-32b:free',
       'together/llama3-70b-8192',
     ]) {
-      expect(checkModel(feed, id, { today }).status, id).toBe('not_listed');
+      // Together AI lists deepseek-ai/DeepSeek-R1-Distill-Llama-70B under that exact ID, so it can match
+      // there; what must not happen is a Groq date on it.
+      const r = checkModel(feed, id, { today });
+      expect(r.provider, id).not.toBe('Groq');
+      if (r.provider !== 'Together AI') expect(r.status, id).toBe('not_listed');
     }
-    expect(code(`'deepseek-ai/DeepSeek-R1-Distill-Llama-70B': {`)).toEqual([]);
+    const groq = scanFileText('src/app.ts', `'deepseek-ai/DeepSeek-R1-Distill-Llama-70B': {`, feed, { today }).filter((f) => f.result.provider === 'Groq');
+    expect(groq).toEqual([]);
   });
 
   it('still matches the host ID as written, and behind its own prefix', () => {

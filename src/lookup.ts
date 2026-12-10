@@ -13,7 +13,10 @@ const RESELLERS = new Set(['azure', 'googlevertex', 'awsbedrock']);
  * so these only match as written, or behind the host's own prefix ("groq/...").
  */
 const HOSTS = new Set(['groq', 'fireworksai', 'togetherai', 'together', 'deepinfra', 'cerebras', 'perplexity', 'openrouter']);
+const PREFIX_ONLY_HOSTS = new Set(['togetherai']);
 const PROVIDER_ALIASES: Record<string, string> = {
+  together: 'togetherai',
+  togetherai: 'togetherai',
   vertex: 'googlevertex',
   vertexai: 'googlevertex',
   bedrock: 'awsbedrock',
@@ -50,7 +53,8 @@ function statusOf(entry: Entry, today: string): Status {
   return entry.shutdownDate <= today ? 'retired' : 'retiring';
 }
 
-const BEDROCK_REGION = /^(us|eu|apac|au|jp|global|us-gov)\./;
+const OPENROUTER_SUFFIX = /:(beta|free|thinking|online|nitro|floor|extended|exacto)$/;
+const BEDROCK_REGION =/^(us|eu|apac|au|jp|global|us-gov)\./;
 const BEDROCK_VENDOR = /^(anthropic|cohere|meta|mistral|amazon|ai21|openai|deepseek)\./;
 
 /**
@@ -72,13 +76,21 @@ export function idVariants(rawId: string): string[] {
     rest = rest.slice(rest.indexOf('/') + 1);
     paths.push(rest);
   }
+  // OpenRouter variant suffixes: "anthropic/claude-3.5-sonnet:beta", "meta-llama/llama-3-8b-instruct:free".
+  for (const p of [...paths]) {
+    const plain = p.replace(OPENROUTER_SUFFIX, '');
+    if (plain !== p) paths.push(plain);
+  }
   // Fine-tunes and tags: "ft:gpt-3.5-turbo-0125:org::id".
   if (base.includes(':')) for (const part of base.split(':')) if (part.length > 2) paths.push(part);
 
   for (const p of paths) {
     push(p);
     // Bedrock lists IDs without the cross-region prefix: "anthropic.claude-3-haiku-20240307-v1:0".
-    push(p.replace(BEDROCK_REGION, '').replace('%3a', ':'));
+    const unregioned = p.replace(BEDROCK_REGION, '').replace('%3a', ':');
+    push(unregioned);
+    // In a URL the scanner stops at "%3A0", leaving "...-v1". Bedrock's own ID is almost always ":0".
+    if (BEDROCK_VENDOR.test(unregioned) && /-v\d+$/.test(unregioned)) push(`${unregioned}:0`);
     // Bedrock: "us.anthropic.claude-3-haiku-20240307-v1:0" (the colon is %3A inside URLs).
     const bedrock = p.replace(BEDROCK_REGION, '').replace(BEDROCK_VENDOR, '').replace(/-v\d+((:|%3a)\d+)?$/, '');
     push(bedrock);
@@ -90,6 +102,8 @@ export function idVariants(rawId: string): string[] {
   }
   // Gateways such as OpenRouter write Claude versions with a dot: "anthropic/claude-3.5-sonnet".
   for (const v of [...out]) if (v.startsWith('claude-')) push(v.replace(/(\d)\.(\d)/g, '$1-$2'));
+  // Vertex named the October 2024 Sonnet "claude-3-5-sonnet-v2"; Anthropic's ID for it is dated.
+  for (const v of [...out]) if (/^claude-3-5-sonnet-v2(-\d{8})?$/.test(v)) push('claude-3-5-sonnet-20241022');
   return out;
 }
 
@@ -171,6 +185,9 @@ export function checkModel(feed: Feed, id: string, options: CheckOptions = {}): 
   const hostPrefix = providerSlug(base.split(/[/:]/)[0] ?? '');
   const usable = (e: Entry, i: number) => {
     const slug = providerSlug(e.provider);
+    // Together writes IDs as Hugging Face names ("openai/gpt-oss-120b") that OpenRouter, Groq and
+    // others serve too, so its listing only counts behind its own prefix ("together_ai/...").
+    if (PREFIX_ONLY_HOSTS.has(slug)) return hostPrefix === slug;
     return i === 0 || !HOSTS.has(slug) || hostPrefix === slug;
   };
 

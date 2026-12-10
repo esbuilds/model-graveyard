@@ -1,0 +1,33 @@
+# Checks the upstream feed and the provider pages every day, and keeps one issue open while
+# anything needs a human. It never writes data: fixes go through `node scripts/data/generate.mjs --write`
+# and a reviewed commit.
+name: data check
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: data-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      # Zero dependencies: the scripts run without npm ci or a build.
+      - name: Check feed and provider pages
+        run: node scripts/data/check.mjs --issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

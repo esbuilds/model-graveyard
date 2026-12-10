@@ -3,6 +3,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import snapshot from '../data/snapshot.json';
 import supplement from '../data/supplement.json';
+import generated from '../data/supplement-generated.json';
 import type { Entry, Feed, FeedOrigin, LoadFeedOptions, RawEntry, RefreshOutcome } from './types';
 
 export const FEED_URL = 'https://raw.githubusercontent.com/deprecations/deprecations-rss/main/data.json';
@@ -14,6 +15,25 @@ const VALID_ID = /^[A-Za-z0-9][A-Za-z0-9._:/@+-]*$/;
 
 function isoOrNull(value: unknown): string | null {
   return typeof value === 'string' && ISO_DATE.test(value) ? value : null;
+}
+
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * The model ID of an upstream row. Some rows carry a display name as model_id
+ * ("Claude Sonnet 4.5 on Google Cloud") with the real ID in the context right after
+ * it: "Claude Sonnet 4.5 on Google Cloud ( claude-sonnet-4-5 ) was deprecated ...".
+ * The ID is only taken from that exact spot, so product names ("Agent Builder") stay
+ * invalid and are dropped.
+ */
+export function recoverModelId(modelId: unknown, context: unknown): string | null {
+  if (typeof modelId !== 'string') return null;
+  const id = modelId.trim();
+  if (VALID_ID.test(id)) return id;
+  if (typeof context !== 'string' || !id) return null;
+  const name = escapeRegExp(id).replace(/\s+/g, '\\s+');
+  const match = new RegExp(`${name}\\s*\\(\\s*([A-Za-z0-9][A-Za-z0-9._:/@+-]*)\\s*\\)`).exec(context);
+  return match && VALID_ID.test(match[1]!) ? match[1]! : null;
 }
 
 const NOTE_MAX = 240;
@@ -44,8 +64,8 @@ function cleanNote(text: string): string {
 
 function toEntry(raw: RawEntry, source: Entry['source']): Entry | null {
   if (!raw || typeof raw.model_id !== 'string' || typeof raw.provider !== 'string') return null;
-  const id = raw.model_id.trim();
-  if (!VALID_ID.test(id)) return null;
+  const id = recoverModelId(raw.model_id, raw.deprecation_context);
+  if (!id) return null;
   const replacements = Array.isArray(raw.replacement_models)
     ? raw.replacement_models.filter((r): r is string => typeof r === 'string' && VALID_ID.test(r))
     : [];
@@ -68,54 +88,20 @@ function toEntry(raw: RawEntry, source: Entry['source']): Entry | null {
 }
 
 /**
- * Turns raw feed rows into a Feed. Drops rows that are not model IDs, merges the
- * bundled supplement, and builds the lookup index.
+ * Corrects one row, whichever source it came from. `drop` removes it; otherwise each field
+ * that is present replaces the row's value, and the row then cites the override's url.
  */
-export function normalizeFeed(raw: RawEntry[], meta: { fetchedAt?: string; origin?: FeedOrigin } = {}): Feed {
-  const entries: Entry[] = [];
-  const index = new Map<string, Entry[]>();
-  const seen = new Set<string>();
-  const add = (row: RawEntry, source: Entry['source']) => {
-    const entry = toEntry(row, source);
-    if (!entry) return;
-    const dedupe = `${entry.provider}\u0000${entry.key}`;
-    if (seen.has(dedupe)) return;
-    seen.add(dedupe);
-    entries.push(entry);
-    const bucket = index.get(entry.key);
-    if (bucket) bucket.push(entry);
-    else index.set(entry.key, [entry]);
-  };
-  for (const row of raw) add(row, 'feed');
-  for (const row of supplement.entries as RawEntry[]) add(row, 'supplement');
-  // Hand-written notes for replacements the feed lists as a bare ID but that are not a plain swap.
-  for (const extra of supplement.replacement_notes as SupplementNote[]) {
-    for (const id of extra.model_ids) {
-      for (const entry of index.get(id.toLowerCase()) ?? []) {
-        if (entry.provider !== extra.provider) continue;
-        entry.replacementNote = entry.replacementNote ? `${entry.replacementNote}. ${extra.note}` : extra.note;
-      }
-    }
-  }
-  // Endpoints the provider answers with a newer model instead of failing (Google's "automatically routes").
-  for (const r of supplement.rerouted as SupplementReroute[]) {
-    let listed = (index.get(r.model_id.toLowerCase()) ?? []).filter((e) => e.provider === r.provider);
-    if (listed.length === 0) {
-      add({ provider: r.provider, model_id: r.model_id, shutdown_date: r.date, deprecation_date: null, replacement_models: [r.to], url: r.url }, 'supplement');
-      listed = (index.get(r.model_id.toLowerCase()) ?? []).filter((e) => e.provider === r.provider);
-    }
-    for (const entry of listed) {
-      entry.reroutedTo = r.to;
-      entry.shutdownDate = isoOrNull(r.date);
-      if (!entry.replacements.length) entry.replacements = [r.to];
-    }
-  }
-  return {
-    entries,
-    index,
-    fetchedAt: meta.fetchedAt ?? new Date().toISOString(),
-    origin: meta.origin ?? 'live',
-  };
+export interface SupplementOverride {
+  provider: string;
+  model_id: string;
+  drop?: boolean;
+  shutdown_date?: string | null;
+  deprecation_date?: string | null;
+  replacement_models?: string[] | null;
+  replacement_note?: string | null;
+  reason: string;
+  url: string;
+  verified_at?: string;
 }
 
 interface SupplementReroute {
@@ -131,6 +117,92 @@ interface SupplementNote {
   model_ids: string[];
   note: string;
   url: string;
+}
+
+/** The shape shared by data/supplement.json and each section of data/supplement-generated.json. */
+interface SupplementDoc {
+  entries?: RawEntry[];
+  replacement_notes?: SupplementNote[];
+  rerouted?: SupplementReroute[];
+  overrides?: SupplementOverride[];
+}
+
+/** Hand-written supplement first, then the generated sections in file order. */
+const SUPPLEMENTS: SupplementDoc[] = [supplement as SupplementDoc, ...Object.values((generated as { sections: Record<string, SupplementDoc> }).sections)];
+
+const overrideKey = (provider: string, id: string) => `${provider.trim()}\u0000${id.trim().toLowerCase()}`;
+
+function applyOverride(entry: Entry, o: SupplementOverride): void {
+  if (o.shutdown_date !== undefined) entry.shutdownDate = isoOrNull(o.shutdown_date);
+  if (o.deprecation_date !== undefined) entry.deprecationDate = isoOrNull(o.deprecation_date);
+  if (o.replacement_models !== undefined) {
+    const next = (o.replacement_models ?? []).filter((r) => typeof r === 'string' && VALID_ID.test(r));
+    // A note derived from the old replacement no longer describes the new one.
+    if (next.join('\u0000') !== entry.replacements.join('\u0000')) entry.replacementNote = null;
+    entry.replacements = next;
+  }
+  if (o.replacement_note !== undefined) entry.replacementNote = o.replacement_note ? cleanNote(o.replacement_note) : null;
+  entry.url = o.url;
+}
+
+/**
+ * Turns raw feed rows into a Feed. Drops rows that are not model IDs, merges the
+ * bundled supplement, applies overrides, and builds the lookup index.
+ */
+export function normalizeFeed(raw: RawEntry[], meta: { fetchedAt?: string; origin?: FeedOrigin } = {}): Feed {
+  const entries: Entry[] = [];
+  const index = new Map<string, Entry[]>();
+  const seen = new Set<string>();
+  const overrides = new Map<string, SupplementOverride>();
+  for (const doc of SUPPLEMENTS) for (const o of doc.overrides ?? []) overrides.set(overrideKey(o.provider, o.model_id), o);
+  const add = (row: RawEntry, source: Entry['source']) => {
+    const entry = toEntry(row, source);
+    if (!entry) return;
+    const dedupe = `${entry.provider}\u0000${entry.key}`;
+    if (seen.has(dedupe)) return;
+    seen.add(dedupe);
+    const override = overrides.get(dedupe);
+    if (override?.drop) return;
+    if (override) applyOverride(entry, override);
+    entries.push(entry);
+    const bucket = index.get(entry.key);
+    if (bucket) bucket.push(entry);
+    else index.set(entry.key, [entry]);
+  };
+  for (const row of raw) add(row, 'feed');
+  for (const doc of SUPPLEMENTS) for (const row of doc.entries ?? []) add(row, 'supplement');
+  // Endpoints the provider answers with a newer model instead of failing (Google's "automatically routes").
+  for (const doc of SUPPLEMENTS) {
+    for (const r of doc.rerouted ?? []) {
+      let listed = (index.get(r.model_id.toLowerCase()) ?? []).filter((e) => e.provider === r.provider);
+      if (listed.length === 0) {
+        add({ provider: r.provider, model_id: r.model_id, shutdown_date: r.date, deprecation_date: null, replacement_models: [r.to], url: r.url }, 'supplement');
+        listed = (index.get(r.model_id.toLowerCase()) ?? []).filter((e) => e.provider === r.provider);
+      }
+      for (const entry of listed) {
+        entry.reroutedTo = r.to;
+        entry.shutdownDate = isoOrNull(r.date);
+        if (!entry.replacements.length) entry.replacements = [r.to];
+      }
+    }
+  }
+  // Hand-written notes for replacements the feed lists as a bare ID but that are not a plain swap.
+  for (const doc of SUPPLEMENTS) {
+    for (const extra of doc.replacement_notes ?? []) {
+      for (const id of extra.model_ids) {
+        for (const entry of index.get(id.toLowerCase()) ?? []) {
+          if (entry.provider !== extra.provider) continue;
+          entry.replacementNote = entry.replacementNote ? `${entry.replacementNote}. ${extra.note}` : extra.note;
+        }
+      }
+    }
+  }
+  return {
+    entries,
+    index,
+    fetchedAt: meta.fetchedAt ?? new Date().toISOString(),
+    origin: meta.origin ?? 'live',
+  };
 }
 
 let bundled: Feed | undefined;
@@ -234,7 +306,8 @@ export async function loadFeed(options: LoadFeedOptions = {}): Promise<Feed> {
   const fetchedAt = new Date().toISOString();
   const slim: RawEntry[] = outcome.map((e) => ({
     provider: e.provider,
-    model_id: e.model_id,
+    // The context is not cached, so an ID that can only be read from it is recovered now.
+    model_id: recoverModelId(e.model_id, e.deprecation_context) ?? e.model_id,
     shutdown_date: e.shutdown_date || null,
     deprecation_date: e.deprecation_date || null,
     replacement_models: e.replacement_models ?? null,

@@ -79,6 +79,7 @@ describe('scanPaths on the fixture app', () => {
   it('finds exactly the dead and dying models', () => {
     expect(Object.keys(byId).sort()).toEqual(
       [
+        'anthropic.claude-3-haiku-20240307-v1:0',
         'claude-3-5-sonnet-20241022',
         'davinci',
         'gemini-1.5-flash',
@@ -115,7 +116,7 @@ describe('scanPaths on the fixture app', () => {
 
   it('produces the JSON report', () => {
     const json = toJson(report, feed, 30);
-    expect(json.summary).toMatchObject({ filesScanned: 3, retired: 6, retiring: 2, deprecated: 0 });
+    expect(json.summary).toMatchObject({ filesScanned: 3, retired: 7, retiring: 2, deprecated: 0 });
     expect(json.failed).toBe(true);
     expect(json.feed.origin).toBe('bundled');
   });
@@ -128,7 +129,7 @@ describe('scanPaths on the fixture app', () => {
     expect(out).toContain('use gpt-5.6-sol');
     expect(out).toMatch(/! gpt-5 +OpenAI +shuts down 2026-12-11 \(in 6 days\)/);
     expect(out).toContain('(written as claude-3-5-sonnet-latest)');
-    expect(out).toContain('Your code calls 6 dead models, 2 with a shutdown date');
+    expect(out).toContain('Your code calls 7 dead models, 2 with a shutdown date');
     expect(out).not.toMatch(/—|\u001b\[/);
   });
 });

@@ -53,7 +53,7 @@ describe('sarif', () => {
       ['deprecated-model', 'note'],
       ['rerouted-model', 'note'],
     ]);
-    expect(runLog.results).toHaveLength(10);
+    expect(runLog.results).toHaveLength(11);
     type Res = { ruleId: string; locations: Array<{ physicalLocation: { artifactLocation: { uri: string }; region: { startLine: number } } }> };
     const chat = runLog.results.find(
       (x: Res) => x.locations[0]!.physicalLocation.artifactLocation.uri.endsWith('chat.ts') && x.locations[0]!.physicalLocation.region.startLine === 8,

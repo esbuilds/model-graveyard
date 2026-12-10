@@ -102,9 +102,12 @@ describe('ID normalization', () => {
   });
 
   it('reads Bedrock and Vertex spellings of Anthropic IDs without borrowing Anthropic dates', () => {
-    const bedrock = check('us.anthropic.claude-3-haiku-20240307-v1:0');
-    expect(bedrock.status).toBe('not_listed');
-    expect(bedrock.alsoListed).toContainEqual(expect.objectContaining({ provider: 'Anthropic', modelId: 'claude-3-haiku-20240307' }));
+    // Bedrock lists its own date for claude-3-haiku (2026-11-27, last Region), not Anthropic's.
+    expect(check('us.anthropic.claude-3-haiku-20240307-v1:0')).toMatchObject({ provider: 'AWS Bedrock', shutdownDate: '2026-11-27' });
+    // Bedrock does not list claude-3-opus: no finding, with Anthropic's date shown as context.
+    const unlisted = check('us.anthropic.claude-3-opus-20240229-v1:0');
+    expect(unlisted.status).toBe('not_listed');
+    expect(unlisted.alsoListed).toContainEqual(expect.objectContaining({ provider: 'Anthropic', modelId: 'claude-3-opus-20240229' }));
     expect(check('claude-3-5-sonnet@20240620')).toMatchObject({ provider: 'Google Vertex', matched: 'normalized' });
   });
 
@@ -123,12 +126,19 @@ describe('ID normalization', () => {
 
   it('never applies a first-party date to a Bedrock, Azure or Vertex ID', () => {
     // Anthropic shut claude-opus-4-1 down on 2026-08-05; Bedrock serves it into 2027.
-    const bedrock = check('us.anthropic.claude-opus-4-1-20250805-v1:0');
-    expect(bedrock.status).toBe('not_listed');
-    expect(bedrock.alsoListed[0]).toMatchObject({ provider: 'Anthropic', shutdownDate: '2026-08-05' });
-    expect(check('bedrock/anthropic.claude-opus-4-1-20250805-v1:0').status).toBe('not_listed');
-    expect(check('arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-opus-4-1-20250805-v1:0').status).toBe('not_listed');
-    expect(check('vertex_ai/gemini-2.5-pro').status).toBe('not_listed');
+    for (const id of [
+      'us.anthropic.claude-opus-4-1-20250805-v1:0',
+      'bedrock/anthropic.claude-opus-4-1-20250805-v1:0',
+      'arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-opus-4-1-20250805-v1:0',
+    ]) {
+      expect(check(id), id).toMatchObject({ provider: 'AWS Bedrock', status: 'retiring', shutdownDate: '2027-01-08' });
+    }
+    // Vertex retired gemini-2.5-pro on its own date; Google's API reroutes it instead.
+    expect(check('vertex_ai/gemini-2.5-pro')).toMatchObject({ provider: 'Google Vertex', shutdownDate: '2026-10-20' });
+    expect(check('gemini-2.5-pro')).toMatchObject({ provider: 'Google', status: 'rerouted' });
+    // A platform form with no listing on that platform: not_listed, first-party date as context.
+    expect(check('vertex_ai/gemini-1.5-pro-002')).toMatchObject({ provider: 'Google Vertex', status: 'retired' });
+    expect(check('azure/gpt-4-turbo')).toMatchObject({ status: 'not_listed' });
     // Azure lists gpt-5 itself, on its own date.
     expect(check('azure/gpt-5')).toMatchObject({ provider: 'Azure', shutdownDate: '2027-02-09' });
     // Vertex lists partner models with @versions.

@@ -47,7 +47,7 @@ describe('cli', () => {
     const r = run('test/fixtures/app', '--offline', '--json', '--today', '2026-12-05');
     expect(r.code).toBe(1);
     const json = JSON.parse(r.out);
-    expect(json.summary.retired).toBe(6);
+    expect(json.summary.retired).toBe(7);
     expect(json.models[0].locations[0]).toHaveProperty('file');
   });
 
@@ -121,7 +121,7 @@ describe('package entry points', () => {
     const piped = go({});
     expect(piped).not.toMatch(ansi);
     expect(piped).not.toMatch(/[^\x00-\x7f]/);
-    expect(piped).toContain('Your code calls 6 dead models, 2 with a shutdown date (10 references in 3 files).');
+    expect(piped).toContain('Your code calls 7 dead models, 2 with a shutdown date (11 references in 3 files).');
     const forced = go({ FORCE_COLOR: '1' });
     expect(forced).toMatch(ansi);
     expect(forced).toContain('\u2020');
@@ -185,16 +185,16 @@ describe('output formats', () => {
     expect(r.code).toBe(1);
     const lines = r.out.trimEnd().split('\n');
     const commands = lines.filter((l) => l.startsWith('::'));
-    expect(commands).toHaveLength(10);
+    expect(commands).toHaveLength(11);
     expect(commands).toContain(
       '::error file=test/fixtures/app/src/chat.ts,line=8,col=13,endColumn=24,title=Retired model%3A gpt-4-turbo::gpt-4-turbo (OpenAI) shut down 2026-10-23 (43 days ago). Use gpt-5.6-sol. Source: https://platform.openai.com/docs/deprecations#past-deprecations',
     );
     // Errors first, then warnings (a shutdown date), then notices.
     const levels = commands.map((l) => l.slice(2, l.indexOf(' ')));
     expect(levels).toEqual([...levels].sort((a, b) => ['error', 'warning', 'notice'].indexOf(a) - ['error', 'warning', 'notice'].indexOf(b)));
-    expect(levels.filter((l) => l === 'error')).toHaveLength(7);
+    expect(levels.filter((l) => l === 'error')).toHaveLength(8);
     expect(levels.filter((l) => l === 'warning')).toHaveLength(3);
-    expect(lines.at(-2)).toBe('model-graveyard: 6 retired, 2 retiring, 0 deprecated or rerouted (10 references). Exit code 1.');
+    expect(lines.at(-2)).toBe('model-graveyard: 7 retired, 2 retiring, 0 deprecated or rerouted (11 references). Exit code 1.');
     expect(lines.at(-1)).toMatch(/^Data: bundled snapshot/);
     // With --fail-within, a retiring model that fails the run is an error too.
     const strict = run('test/fixtures/app/config.yaml', '--offline', '--ext', 'yaml', '--today', '2026-12-05', '--format', 'github', '--fail-within', '30');
@@ -227,7 +227,7 @@ describe('output formats', () => {
     const report = r.out.slice(0, r.out.indexOf('\n::') + 1);
     expect(body(report)).toBe(body(run(...base).out));
     const annotations = r.out.slice(report.length).trimEnd().split('\n');
-    expect(annotations).toHaveLength(10);
+    expect(annotations).toHaveLength(11);
     expect(annotations.every((l) => l.startsWith('::'))).toBe(true);
     const md = readFileSync(summary, 'utf8');
     expect(md).toContain('### model-graveyard');
@@ -247,7 +247,7 @@ describe('output formats', () => {
     const r = run(...base, '--format', 'github', '--sarif-file', file);
     expect(r.code).toBe(1);
     expect(r.out).toContain('::error');
-    expect(JSON.parse(readFileSync(file, 'utf8')).runs[0].results).toHaveLength(10);
+    expect(JSON.parse(readFileSync(file, 'utf8')).runs[0].results).toHaveLength(11);
     expect(run('check', 'gpt-4', '--offline', '--sarif-file', file).err).toContain('--sarif-file works with scans, not check');
   });
 
