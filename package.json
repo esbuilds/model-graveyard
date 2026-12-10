@@ -57,7 +57,7 @@
     "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsup",
     "typecheck": "tsc --noEmit",
     "pretest": "npm run build",
-    "prepack": "npm run build",
+    "prepare": "npm run build",
     "test": "vitest run",
     "update-snapshot": "npm run build && node scripts/update-snapshot.mjs"
   },
