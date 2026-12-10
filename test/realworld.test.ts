@@ -189,9 +189,14 @@ describe("hosts of other labs' models", () => {
       'qwen/qwen3-32b:free',
       'together/llama3-70b-8192',
     ]) {
-      expect(checkModel(feed, id, { today }).status, id).toBe('not_listed');
+      // Together AI lists deepseek-ai/DeepSeek-R1-Distill-Llama-70B under that exact ID, so it can match
+      // there; what must not happen is a Groq date on it.
+      const r = checkModel(feed, id, { today });
+      expect(r.provider, id).not.toBe('Groq');
+      if (r.provider !== 'Together AI') expect(r.status, id).toBe('not_listed');
     }
-    expect(code(`'deepseek-ai/DeepSeek-R1-Distill-Llama-70B': {`)).toEqual([]);
+    const groq = scanFileText('src/app.ts', `'deepseek-ai/DeepSeek-R1-Distill-Llama-70B': {`, feed, { today }).filter((f) => f.result.provider === 'Groq');
+    expect(groq).toEqual([]);
   });
 
   it('still matches the host ID as written, and behind its own prefix', () => {

@@ -79,7 +79,8 @@ describe('planRewrite', () => {
   it('skips forms it cannot map, and says why', () => {
     for (const [text, why] of [
       ['us.anthropic.claude-3-opus-20240229-v1:0', /Bedrock/],
-      ['anthropic.claude-3-haiku-20240307-v1:0', /Bedrock/],
+      // A Bedrock-form ID with no Bedrock listing (claude-3-haiku has one now, with no replacement).
+      ['anthropic.claude-3-opus-20240229-v1:0', /Bedrock/],
       ['claude-3-5-sonnet@20240620', /Vertex/],
       ['azure/gpt-4-turbo', /azure\//],
       ['openrouter/openai/gpt-4-turbo', /openrouter\/openai\//],
