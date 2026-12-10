@@ -132,6 +132,20 @@ export const backticked = (cell) => [...String(cell).matchAll(/`([^`]+)`/g)].map
 const VALID_ID = /^[A-Za-z0-9][A-Za-z0-9._:/@+-]*$/;
 export const isModelId = (s) => typeof s === 'string' && VALID_ID.test(s);
 
+/**
+ * Same rule as recoverModelId in src/feed.ts (kept in step by test/data-check.test.ts), so these
+ * scripts run without a build: a display-name model_id followed by "( id )" in the context.
+ */
+export function recoverId(modelId, context) {
+  if (typeof modelId !== 'string') return null;
+  const id = modelId.trim();
+  if (VALID_ID.test(id)) return id;
+  if (typeof context !== 'string' || !id) return null;
+  const name = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+  const m = new RegExp(`${name}\\s*\\(\\s*([A-Za-z0-9][A-Za-z0-9._:/@+-]*)\\s*\\)`).exec(context);
+  return m && VALID_ID.test(m[1]) ? m[1] : null;
+}
+
 /** One supplement row. Throws on anything that would be dropped or misread later. */
 export function row({ provider, model_id, shutdown_date = null, deprecation_date = null, replacement_models = null, replacement_note, url, note }) {
   if (!isModelId(model_id)) throw new Error(`${provider}: not a model ID: ${JSON.stringify(model_id)}`);

@@ -9,9 +9,11 @@
 // - for the plain model name, the EARLIEST version date (the first day some deployment of that name
 //   stops working, the same rule as Bedrock's earliest Region), with every version's date in the
 //   override's reason. Switching to the latest date is a one-line change below (EARLIEST).
-// Output: `overrides` for feed rows whose date or replacement differs from the page, `entries` for
-// names the feed lacks. Fine-tuning tables are not read (training/deployment of fine-tunes only).
-import { FEED_URL, expect, htmlTables, isModelId, parseDate, row, runIfMain, section, today } from './lib.mjs';
+// Output: `overrides` for rows in the live feed or the bundled snapshot whose date or replacement differs from the page, `entries` for
+// names the snapshot lacks. Fine-tuning tables are not read (training/deployment of fine-tunes only).
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { FEED_URL, expect, htmlTables, isModelId, parseDate, repoRoot, row, runIfMain, section, today } from './lib.mjs';
 
 const PAGE = 'https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule';
 /** Plain model names with several version dates take the earliest one. */
@@ -39,7 +41,10 @@ export default async function generate(fetchText) {
   const html = await fetchText(PAGE);
   expect(html, 'Foundry Models sold by Azure', 'sold-by-Azure heading');
   const feed = JSON.parse(await fetchText(FEED_URL));
-  const feedRows = new Map(feed.filter((e) => e.provider === 'Azure').map((e) => [e.model_id.trim().toLowerCase(), e]));
+  const azureRows = (rows) => new Map(rows.filter((e) => e.provider === 'Azure' && typeof e.model_id === 'string').map((e) => [e.model_id.trim().toLowerCase(), e]));
+  const feedRows = azureRows(feed);
+  // The bundled snapshot can lag the live feed; rows are corrected against both.
+  const snapRows = azureRows(JSON.parse(await readFile(join(repoRoot, 'data', 'snapshot.json'), 'utf8')).entries);
 
   const byModel = new Map();
   const skipped = [];
@@ -74,22 +79,24 @@ export default async function generate(fetchText) {
     const perVersion = dates.length > 1 ? `Retirement by version: ${versions.map((x) => `${x.version} on ${x.date}`).join('; ')}.` : undefined;
     const want = { shutdown_date: date, replacement_models: ids.length ? ids : null, replacement_note: notes.length === 1 ? notes[0] : null };
     const name = versions[0].model;
-    const f = feedRows.get(key);
-    if (!f) {
-      entries.push(row({ provider, model_id: name, ...want, replacement_note: want.replacement_note ?? undefined, url: PAGE, note: perVersion }));
-    } else {
-      const feedRepl = JSON.stringify(f.replacement_models?.length ? f.replacement_models : null);
-      const diffs = [];
-      if (f.shutdown_date !== date) diffs.push(`date ${f.shutdown_date} -> ${date}`);
-      if (feedRepl !== JSON.stringify(want.replacement_models)) diffs.push(`replacement ${feedRepl} -> ${JSON.stringify(want.replacement_models)}`);
-      if (diffs.length || want.replacement_note) {
+    // Not in the bundled snapshot: add the row, so offline users have it too.
+    if (!snapRows.has(key)) entries.push(row({ provider, model_id: name, ...want, replacement_note: want.replacement_note ?? undefined, url: PAGE, note: perVersion }));
+    const listed = [feedRows.get(key), snapRows.get(key)].filter(Boolean);
+    if (listed.length) {
+      const diffs = new Set();
+      for (const f of listed) {
+        const feedRepl = JSON.stringify(f.replacement_models?.length ? f.replacement_models : null);
+        if ((f.shutdown_date || null) !== date) diffs.add(`date ${f.shutdown_date} -> ${date}`);
+        if (feedRepl !== JSON.stringify(want.replacement_models)) diffs.add(`replacement ${feedRepl} -> ${JSON.stringify(want.replacement_models)}`);
+      }
+      if (diffs.size || want.replacement_note) {
         overrides.push({
           provider,
-          model_id: f.model_id,
+          model_id: listed[0].model_id,
           shutdown_date: date,
           replacement_models: want.replacement_models,
           ...(want.replacement_note ? { replacement_note: want.replacement_note } : {}),
-          reason: diffs.length ? `Feed differs from the page: ${diffs.join(', ')}.${perVersion ? ` ${perVersion}` : ''}` : 'Adds the page wording for a replacement that is more than model IDs.',
+          reason: diffs.size ? `Feed differs from the page: ${[...diffs].join(', ')}.${perVersion ? ` ${perVersion}` : ''}` : 'Adds the page wording for a replacement that is more than model IDs.',
           url: PAGE,
           verified_at: today(),
         });
