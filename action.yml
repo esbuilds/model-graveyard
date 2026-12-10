@@ -1,0 +1,68 @@
+name: model-graveyard
+description: Find retired and soon-to-retire LLM model IDs in your code, with annotations on the lines that call them.
+author: esbuilds
+branding:
+  icon: alert-triangle
+  color: gray-dark
+
+inputs:
+  paths:
+    description: Files and directories to scan, separated by spaces.
+    required: false
+    default: '.'
+  fail-within:
+    description: Also fail when a model shuts down within this many days. Empty means only retired models fail (or the config file's failWithin).
+    required: false
+    default: ''
+  format:
+    description: Output format, text, json, sarif or github. github prints an annotation per finding.
+    required: false
+    default: 'github'
+  sarif-file:
+    description: If set, also write SARIF 2.1.0 to this path, for github/codeql-action/upload-sarif.
+    required: false
+    default: ''
+  changed:
+    description: When true, only report findings on lines this pull request adds or changes. Needs actions/checkout with fetch-depth 0.
+    required: false
+    default: 'false'
+  version:
+    description: The model-graveyard version to run from npm.
+    required: false
+    default: '0.1.0'
+  args:
+    description: Extra flags passed as they are, for example "--provider all --offline".
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: Run model-graveyard
+      shell: bash
+      env:
+        MG_PATHS: ${{ inputs.paths }}
+        MG_FAIL_WITHIN: ${{ inputs.fail-within }}
+        MG_FORMAT: ${{ inputs.format }}
+        MG_SARIF_FILE: ${{ inputs.sarif-file }}
+        MG_CHANGED: ${{ inputs.changed }}
+        MG_VERSION: ${{ inputs.version }}
+        MG_ARGS: ${{ inputs.args }}
+      run: |
+        set -f # paths and args are split on spaces, never globbed
+        cmd=(npx --yes "model-graveyard@${MG_VERSION}" $MG_PATHS --format "$MG_FORMAT")
+        if [ -n "$MG_FAIL_WITHIN" ]; then cmd+=(--fail-within "$MG_FAIL_WITHIN"); fi
+        if [ -n "$MG_SARIF_FILE" ]; then cmd+=(--sarif-file "$MG_SARIF_FILE"); fi
+        if [ "$MG_CHANGED" = "true" ]; then
+          if [ -n "$GITHUB_BASE_REF" ]; then
+            # A pull request: compare with its base branch, fetched if the checkout lacks it.
+            fetch=(git fetch --no-tags --quiet origin "+refs/heads/${GITHUB_BASE_REF}:refs/remotes/origin/${GITHUB_BASE_REF}")
+            if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then fetch+=(--unshallow); fi
+            "${fetch[@]}"
+            cmd+=("--changed=origin/${GITHUB_BASE_REF}")
+          else
+            cmd+=(--changed)
+          fi
+        fi
+        cmd+=($MG_ARGS)
+        "${cmd[@]}"
