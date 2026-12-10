@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bundledFeed, checkModel, idVariants, normalizeFeed } from '../src/index';
+import { platformOf } from '../src/lookup';
 
 // Every test runs against the real bundled feed snapshot, pinned to one date.
 const feed = bundledFeed();
@@ -54,10 +55,10 @@ describe('checkModel', () => {
   });
 
   it('does not flag an ID that only a reseller lists', () => {
-    const r = check('gpt-4o');
+    const r = check('gpt-5.2');
     expect(r.status).toBe('not_listed');
     expect(r.alsoListed.map((o) => o.provider)).toEqual(['Azure']);
-    expect(check('gpt-4o', ['all']).provider).toBe('Azure');
+    expect(check('gpt-5.2', ['all']).provider).toBe('Azure');
   });
 
   it('returns not_listed for unknown and current IDs', () => {
@@ -100,13 +101,11 @@ describe('ID normalization', () => {
     expect(check('accounts/fireworks/models/gpt-oss-120b')).toMatchObject({ matched: 'exact', provider: 'Fireworks AI' });
   });
 
-  it('reads Bedrock and Vertex spellings of Anthropic IDs', () => {
-    expect(check('us.anthropic.claude-3-haiku-20240307-v1:0')).toMatchObject({
-      status: 'retired',
-      modelId: 'claude-3-haiku-20240307',
-      matched: 'normalized',
-    });
-    expect(check('claude-3-5-sonnet@20240620').modelId).toBe('claude-3-5-sonnet-20240620');
+  it('reads Bedrock and Vertex spellings of Anthropic IDs without borrowing Anthropic dates', () => {
+    const bedrock = check('us.anthropic.claude-3-haiku-20240307-v1:0');
+    expect(bedrock.status).toBe('not_listed');
+    expect(bedrock.alsoListed).toContainEqual(expect.objectContaining({ provider: 'Anthropic', modelId: 'claude-3-haiku-20240307' }));
+    expect(check('claude-3-5-sonnet@20240620')).toMatchObject({ provider: 'Google Vertex', matched: 'normalized' });
   });
 
   it('reads fine-tune IDs', () => {
@@ -120,6 +119,49 @@ describe('ID normalization', () => {
     // claude-opus-4 must not swallow claude-opus-4-1 or claude-opus-4-5.
     expect(check('claude-opus-4').modelId).toBe('claude-opus-4-20250514');
     expect(check('claude-opus-4-8').status).toBe('not_listed');
+  });
+
+  it('never applies a first-party date to a Bedrock, Azure or Vertex ID', () => {
+    // Anthropic shut claude-opus-4-1 down on 2026-08-05; Bedrock serves it into 2027.
+    const bedrock = check('us.anthropic.claude-opus-4-1-20250805-v1:0');
+    expect(bedrock.status).toBe('not_listed');
+    expect(bedrock.alsoListed[0]).toMatchObject({ provider: 'Anthropic', shutdownDate: '2026-08-05' });
+    expect(check('bedrock/anthropic.claude-opus-4-1-20250805-v1:0').status).toBe('not_listed');
+    expect(check('arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-opus-4-1-20250805-v1:0').status).toBe('not_listed');
+    expect(check('vertex_ai/gemini-2.5-pro').status).toBe('not_listed');
+    // Azure lists gpt-5 itself, on its own date.
+    expect(check('azure/gpt-5')).toMatchObject({ provider: 'Azure', shutdownDate: '2027-02-09' });
+    // Vertex lists partner models with @versions.
+    expect(check('claude-3-5-sonnet@20240620')).toMatchObject({ provider: 'Google Vertex', status: 'retired' });
+    // Gateway prefixes that are not platforms keep the first-party date.
+    expect(check('openai/gpt-5')).toMatchObject({ provider: 'OpenAI', shutdownDate: '2026-12-11' });
+  });
+
+  it('detects the platform an ID is written for', () => {
+    expect(platformOf('us.anthropic.claude-3-haiku-20240307-v1:0')).toBe('awsbedrock');
+    expect(platformOf('meta.llama3-70b-instruct-v1:0')).toBe('awsbedrock');
+    expect(platformOf('azure_ai/gpt-4o')).toBe('azure');
+    expect(platformOf('publishers/anthropic/models/claude-3-haiku@20240307')).toBe('googlevertex');
+    expect(platformOf('gemini-1.5-pro@002')).toBe('googlevertex');
+    for (const id of ['gpt-5', 'openai/gpt-5', 'anthropic/claude-3.5-sonnet', 'models/gemini-pro', 'ft:gpt-4o-mini-2024-07-18:acme::x']) {
+      expect(platformOf(id)).toBeNull();
+    }
+  });
+
+  it('marks a dated snapshot of a shut-down model as shut down, and says it inferred that', () => {
+    expect(check('o1-mini-2024-09-12')).toMatchObject({ status: 'retired', modelId: 'o1-mini', inferred: 'snapshot-of-retired-model' });
+    // A snapshot of a model that is only retiring is left alone: the snapshot may have its own row.
+    expect(check('gpt-5-2099-01-01').status).toBe('not_listed');
+    expect(check('gpt-5').inferred).toBeUndefined();
+  });
+
+  it('covers long-dead and newly announced IDs from the supplement', () => {
+    expect(check('gemini-pro')).toMatchObject({ status: 'retired', shutdownDate: '2025-02-18' });
+    expect(check('gemini-pro-vision')).toMatchObject({ status: 'retired', shutdownDate: '2024-07-12' });
+    expect(check('claude-instant-1')).toMatchObject({ status: 'retired', inferred: 'alias-of-retired-model' });
+    expect(check('deepseek-chat')).toMatchObject({ status: 'retired', provider: 'DeepSeek', currentReplacement: 'deepseek-flash' });
+    expect(check('gpt-4o')).toMatchObject({ status: 'retiring', shutdownDate: '2027-01-14', inferred: 'all-snapshots-listed' });
+    expect(check('gpt-4.1-mini')).toMatchObject({ status: 'retiring', currentReplacement: 'gpt-6-luna' });
   });
 
   it('lists variants most specific first', () => {

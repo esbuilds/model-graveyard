@@ -1,3 +1,4 @@
+import { platformOf } from './lookup';
 import type { CheckResult, Feed, FileFinding, ScanReport, Status } from './types';
 
 export interface ModelGroup {
@@ -239,13 +240,27 @@ export function formatPretty(report: ScanReport, feed: Feed, opts: PrettyOptions
 export function formatCheck(result: CheckResult, color = false): string {
   const p = painter(color);
   if (result.status === 'not_listed') {
-    const also = result.alsoListed.length
-      ? ` Listed under ${result.alsoListed.map((o) => `${o.provider} (${o.shutdownDate ?? 'no date'})`).join(', ')}; pass --provider to include it.`
-      : '';
+    const listings = result.alsoListed.map((o) => `${o.provider} (${o.shutdownDate ?? 'no date'})`).join(', ');
+    const platform = platformOf(result.id);
+    const also = !result.alsoListed.length
+      ? ''
+      : platform
+        ? ` ${PLATFORM_NAMES[platform]} has no listing for it. Listed under ${listings}, but ${PLATFORM_NAMES[platform]} retires models on its own dates.`
+        : ` Listed under ${listings}; pass --provider to include it.`;
     return `${p.green('ok')} ${p.bold(result.id)}  no deprecation on record. This does not confirm the ID exists.${also}`;
   }
   const tint = result.status === 'retired' ? p.red : p.yellow;
   const mark = result.status === 'retired' ? 'x' : '!';
   const via = result.modelId && result.modelId.toLowerCase() !== result.id.toLowerCase() ? ` (matched ${result.modelId})` : '';
-  return `${tint(mark)} ${p.bold(result.id)}${via}  ${p.dim(result.provider ?? '')}  ${describeDate(result.status, result.shutdownDate, result.daysUntilShutdown, result.reroutedTo)}, ${describeReplacement(result)}`;
+  const inferred = result.inferred ? p.dim(` (inferred: ${INFERRED[result.inferred] ?? result.inferred})`) : '';
+  return `${tint(mark)} ${p.bold(result.id)}${via}  ${p.dim(result.provider ?? '')}  ${describeDate(result.status, result.shutdownDate, result.daysUntilShutdown, result.reroutedTo)}, ${describeReplacement(result)}${inferred}`;
 }
+
+const PLATFORM_NAMES: Record<string, string> = { awsbedrock: 'AWS Bedrock', azure: 'Azure', googlevertex: 'Google Vertex' };
+
+/** Plain wording for CheckResult.inferred reasons. */
+export const INFERRED: Record<string, string> = {
+  'snapshot-of-retired-model': 'a dated snapshot of a model that is shut down',
+  'alias-of-retired-model': 'an old alias of a model that is shut down',
+  'all-snapshots-listed': 'the provider lists every snapshot of this model for shutdown, so the undated ID has nothing left to point to',
+};

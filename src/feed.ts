@@ -63,6 +63,7 @@ function toEntry(raw: RawEntry, source: Entry['source']): Entry | null {
     reroutedTo: null,
     url: typeof raw.url === 'string' ? raw.url : null,
     source,
+    ...(typeof raw.inferred === 'string' && raw.inferred ? { inferred: raw.inferred } : {}),
   };
 }
 

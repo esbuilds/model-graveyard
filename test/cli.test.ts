@@ -36,7 +36,7 @@ describe('cli', () => {
     const r = run('test/fixtures/app', '--offline', '--json', '--today', '2026-12-05');
     expect(r.code).toBe(1);
     const json = JSON.parse(r.out);
-    expect(json.summary.retired).toBe(7);
+    expect(json.summary.retired).toBe(6);
     expect(json.models[0].locations[0]).toHaveProperty('file');
   });
 
@@ -110,7 +110,7 @@ describe('package entry points', () => {
     const piped = go({});
     expect(piped).not.toMatch(ansi);
     expect(piped).not.toMatch(/[^\x00-\x7f]/);
-    expect(piped).toContain('Your code calls 7 dead models, 2 with a shutdown date (11 references in 3 files).');
+    expect(piped).toContain('Your code calls 6 dead models, 2 with a shutdown date (10 references in 3 files).');
     const forced = go({ FORCE_COLOR: '1' });
     expect(forced).toMatch(ansi);
     expect(forced).toContain('\u2020');

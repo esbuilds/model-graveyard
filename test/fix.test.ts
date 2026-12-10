@@ -77,16 +77,18 @@ describe('planRewrite', () => {
   });
 
   it('skips forms it cannot map, and says why', () => {
-    for (const [text, why] of [
-      ['us.anthropic.claude-3-opus-20240229-v1:0', /Bedrock/],
-      ['anthropic.claude-3-haiku-20240307-v1:0', /Bedrock/],
-      ['claude-3-5-sonnet@20240620', /Vertex/],
-      ['azure/gpt-4-turbo', /azure\//],
-      ['openrouter/openai/gpt-4-turbo', /openrouter\/openai\//],
-      ['anthropic/claude-3.5-sonnet', /./],
-      ['ft:gpt-3.5-turbo-0613:acme::abc123', /fine-tune/],
+    // Lookup now judges platform forms by the platform's own listing. The fixer must refuse
+    // them even when handed a first-party result, so these pass the first-party ID's result.
+    for (const [text, why, judgedAs] of [
+      ['us.anthropic.claude-3-opus-20240229-v1:0', /Bedrock/, 'claude-3-opus-20240229'],
+      ['anthropic.claude-3-haiku-20240307-v1:0', /Bedrock/, 'claude-3-haiku-20240307'],
+      ['claude-3-5-sonnet@20240620', /Vertex/, 'claude-3-5-sonnet-20240620'],
+      ['azure/gpt-4-turbo', /azure\//, 'gpt-4-turbo'],
+      ['openrouter/openai/gpt-4-turbo', /openrouter\/openai\//, undefined],
+      ['anthropic/claude-3.5-sonnet', /./, undefined],
+      ['ft:gpt-3.5-turbo-0613:acme::abc123', /fine-tune/, undefined],
     ] as const) {
-      const r = rewrite(text);
+      const r = judgedAs ? planRewrite(text, checkModel(feed, judgedAs, { today }), feed, { today }) : rewrite(text);
       expect(r, text).toMatchObject({ reason: 'unmapped-form' });
       expect('detail' in r && r.detail, text).toMatch(why);
     }
@@ -149,8 +151,8 @@ describe('fixFileText', () => {
     expect(r.edits).toHaveLength(13);
     const skipped = Object.fromEntries(r.skipped.map((s) => [`${s.line}:${s.text}`, s.reason]));
     expect(skipped).toEqual({
-      '10:us.anthropic.claude-3-opus-20240229-v1:0': 'unmapped-form',
-      '11:azure/gpt-4-turbo': 'unmapped-form',
+      // Lines 10 and 11 (a Bedrock ID and azure/gpt-4-turbo) are judged by Bedrock's and
+      // Azure's own listings, which do not list them, so they never reach the fixer.
       '12:ft:gpt-3.5-turbo-0613:acme::abc123': 'unmapped-form',
       '14:gpt-image-1': 'multiple-replacements',
       '15:gemini-1.5-flash': 'no-replacement',
@@ -363,6 +365,9 @@ describe('fixFileText', () => {
       [9, 'not-a-call'],
       [11, 'not-a-call'],
       [12, 'not-a-call'],
+      // gpt-4o shuts down 2027-01-14, outside the default fix window.
+      [13, 'not-due'],
+      [15, 'not-due'],
       [16, 'not-a-call'],
       [16, 'not-a-call'],
     ]);
@@ -389,7 +394,7 @@ describe('fixFileText', () => {
       2: '  "model": "gpt-5.6-sol",',
       3: '  "fallbacks": ["claude-opus-4-8", "gpt-4o"],',
     });
-    expect(r.skipped.map((s) => [s.line, s.reason])).toEqual([[4, 'not-a-call']]);
+    expect(r.skipped.map((s) => [s.line, s.reason])).toEqual([[3, 'not-due'], [4, 'not-a-call']]);
     expect(() => JSON.parse(r.output)).not.toThrow();
   });
 

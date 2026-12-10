@@ -10,6 +10,8 @@ export interface RawEntry {
   deprecation_context?: string | null;
   /** What the provider wrote about the replacement when it is more than a list of IDs. */
   replacement_note?: string | null;
+  /** Supplement only: why this row is a reading of the provider's page, not a row it lists as written. */
+  inferred?: string | null;
 }
 
 export interface Entry {
@@ -31,6 +33,8 @@ export interface Entry {
   reroutedTo: string | null;
   url: string | null;
   source: 'feed' | 'supplement';
+  /** See RawEntry.inferred. */
+  inferred?: string;
 }
 
 export type FeedOrigin = 'live' | 'cache' | 'bundled';
@@ -100,6 +104,12 @@ export interface CheckResult {
   url: string | null;
   /** Same ID listed under providers that were not selected (Azure and Google Vertex by default). */
   alsoListed: OtherListing[];
+  /**
+   * Set when the status is a reading of what the provider published rather than a row it
+   * published for this exact ID, with the reason. For example "snapshot-of-retired-model":
+   * "o1-mini-2024-09-12" is a snapshot of "o1-mini", which is shut down.
+   */
+  inferred?: string;
 }
 
 export interface CheckOptions {

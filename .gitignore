@@ -24,3 +24,6 @@ Thumbs.db
 # Fixtures that must stay tracked even though their path contains node_modules
 !test/fixtures/**/node_modules/
 !test/fixtures/**/node_modules/**
+
+# Agent worktrees
+.claude/worktrees/
