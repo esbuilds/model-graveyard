@@ -4,7 +4,7 @@ import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 // The note is derived by the package's own code, so the snapshot and a live refresh agree.
 // Needs a build first: `npm run update-snapshot` does that.
-import { replacementNote } from '../dist/index.js';
+import { recoverModelId, replacementNote } from '../dist/index.js';
 
 const FEED_URL = 'https://raw.githubusercontent.com/deprecations/deprecations-rss/main/data.json';
 const out = fileURLToPath(new URL('../data/snapshot.json', import.meta.url));
@@ -20,7 +20,7 @@ const entries = raw.map((e) => {
   const note = replacementNote(e.deprecation_context, e.replacement_models);
   return {
     provider: e.provider,
-    model_id: e.model_id,
+    model_id: recoverModelId(e.model_id, e.deprecation_context) ?? e.model_id,
     shutdown_date: e.shutdown_date || null,
     deprecation_date: e.deprecation_date || null,
     replacement_models: e.replacement_models ?? null,

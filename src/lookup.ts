@@ -5,7 +5,7 @@ import type { CheckOptions, CheckResult, Entry, Feed, OtherListing, Status } fro
  * Vertex lists "claude-3-haiku") but which retire on their own schedule.
  * Excluded unless asked for, so an OpenAI user is not shown Azure dates.
  */
-const RESELLERS = new Set(['azure', 'googlevertex']);
+const RESELLERS = new Set(['azure', 'googlevertex', 'awsbedrock']);
 /**
  * Hosts that serve other labs' open-weight models under their own IDs and
  * retire them on their own schedule. Groq dropping "deepseek-r1-distill-llama-70b"
@@ -13,9 +13,14 @@ const RESELLERS = new Set(['azure', 'googlevertex']);
  * so these only match as written, or behind the host's own prefix ("groq/...").
  */
 const HOSTS = new Set(['groq', 'fireworksai', 'togetherai', 'together', 'deepinfra', 'cerebras', 'perplexity', 'openrouter']);
+const PREFIX_ONLY_HOSTS = new Set(['togetherai']);
 const PROVIDER_ALIASES: Record<string, string> = {
+  together: 'togetherai',
+  togetherai: 'togetherai',
   vertex: 'googlevertex',
   vertexai: 'googlevertex',
+  bedrock: 'awsbedrock',
+  amazonbedrock: 'awsbedrock',
   fireworks: 'fireworksai',
   gemini: 'google',
   claude: 'anthropic',
@@ -48,7 +53,8 @@ function statusOf(entry: Entry, today: string): Status {
   return entry.shutdownDate <= today ? 'retired' : 'retiring';
 }
 
-const BEDROCK_REGION = /^(us|eu|apac|au|jp|global|us-gov)\./;
+const OPENROUTER_SUFFIX = /:(beta|free|thinking|online|nitro|floor|extended|exacto)$/;
+const BEDROCK_REGION =/^(us|eu|apac|au|jp|global|us-gov)\./;
 const BEDROCK_VENDOR = /^(anthropic|cohere|meta|mistral|amazon|ai21|openai|deepseek)\./;
 
 /**
@@ -70,11 +76,21 @@ export function idVariants(rawId: string): string[] {
     rest = rest.slice(rest.indexOf('/') + 1);
     paths.push(rest);
   }
+  // OpenRouter variant suffixes: "anthropic/claude-3.5-sonnet:beta", "meta-llama/llama-3-8b-instruct:free".
+  for (const p of [...paths]) {
+    const plain = p.replace(OPENROUTER_SUFFIX, '');
+    if (plain !== p) paths.push(plain);
+  }
   // Fine-tunes and tags: "ft:gpt-3.5-turbo-0125:org::id".
   if (base.includes(':')) for (const part of base.split(':')) if (part.length > 2) paths.push(part);
 
   for (const p of paths) {
     push(p);
+    // Bedrock lists IDs without the cross-region prefix: "anthropic.claude-3-haiku-20240307-v1:0".
+    const unregioned = p.replace(BEDROCK_REGION, '').replace('%3a', ':');
+    push(unregioned);
+    // In a URL the scanner stops at "%3A0", leaving "...-v1". Bedrock's own ID is almost always ":0".
+    if (BEDROCK_VENDOR.test(unregioned) && /-v\d+$/.test(unregioned)) push(`${unregioned}:0`);
     // Bedrock: "us.anthropic.claude-3-haiku-20240307-v1:0" (the colon is %3A inside URLs).
     const bedrock = p.replace(BEDROCK_REGION, '').replace(BEDROCK_VENDOR, '').replace(/-v\d+((:|%3a)\d+)?$/, '');
     push(bedrock);
@@ -86,6 +102,8 @@ export function idVariants(rawId: string): string[] {
   }
   // Gateways such as OpenRouter write Claude versions with a dot: "anthropic/claude-3.5-sonnet".
   for (const v of [...out]) if (v.startsWith('claude-')) push(v.replace(/(\d)\.(\d)/g, '$1-$2'));
+  // Vertex named the October 2024 Sonnet "claude-3-5-sonnet-v2"; Anthropic's ID for it is dated.
+  for (const v of [...out]) if (/^claude-3-5-sonnet-v2(-\d{8})?$/.test(v)) push('claude-3-5-sonnet-20241022');
   return out;
 }
 
@@ -138,45 +156,103 @@ function currentReplacement(feed: Feed, entry: Entry, today: string, allowed: (e
   return next;
 }
 
+/**
+ * The cloud platform an ID is written for, or null. Bedrock, Azure and Vertex retire
+ * models on their own dates, so an ID in one of these forms is judged by that
+ * platform's listing and never by the first-party date.
+ */
+export function platformOf(id: string): string | null {
+  const base = id.trim().toLowerCase();
+  if (/^(azure|azure_ai)\//.test(base)) return 'azure';
+  if (/^(vertex_ai|vertex_ai_beta|vertex)\//.test(base) || base.includes('publishers/')) return 'googlevertex';
+  if (/^bedrock\//.test(base) || base.startsWith('arn:aws:bedrock')) return 'awsbedrock';
+  // Hosts that run their own copies of open-weight models and retire them on their own schedule.
+  if (/^(accounts\/fireworks\/|fireworks_ai\/|fireworks\/)/.test(base)) return 'fireworksai';
+  if (/^(together_ai|together)\//.test(base)) return 'togetherai';
+  if (/^groq\//.test(base)) return 'groq';
+  if (/^deepinfra\//.test(base)) return 'deepinfra';
+  const last = base.slice(base.lastIndexOf('/') + 1);
+  if (BEDROCK_VENDOR.test(last.replace(BEDROCK_REGION, ''))) return 'awsbedrock';
+  if (/^[a-z][a-z0-9.-]*@[a-z0-9.-]+$/.test(last)) return 'googlevertex';
+  return null;
+}
+
+const DATED_SNAPSHOT = /^(.+)-\d{4}-\d{2}-\d{2}$/;
+
 /** Looks up one model ID. Never throws; unknown IDs come back as "not_listed". */
 export function checkModel(feed: Feed, id: string, options: CheckOptions = {}): CheckResult {
   const today = options.today ?? todayIso();
-  const allowed = providerFilter(options.providers);
+  const providerAllowed = providerFilter(options.providers);
   const variants = idVariants(id);
   const base = variants[0] ?? '';
+  const platform = platformOf(id);
   // A host's listing counts when the ID is written exactly, or behind that host's own prefix.
   const hostPrefix = providerSlug(base.split(/[/:]/)[0] ?? '');
   const usable = (e: Entry, i: number) => {
     const slug = providerSlug(e.provider);
+    // Together writes IDs as Hugging Face names ("openai/gpt-oss-120b") that OpenRouter, Groq and
+    // others serve too, so its listing only counts behind its own prefix ("together_ai/...").
+    if (PREFIX_ONLY_HOSTS.has(slug)) return hostPrefix === slug;
     return i === 0 || !HOSTS.has(slug) || hostPrefix === slug;
   };
 
   let entry: Entry | null = null;
   let matched: CheckResult['matched'] = null;
+  let inferred: string | undefined;
   const others: Entry[] = [];
 
-  for (const [i, variant] of variants.entries()) {
-    const listed = feed.index.get(variant);
-    if (!listed) continue;
-    const selected = listed.filter((e) => allowed(e) && usable(e, i));
-    for (const e of listed) if (!allowed(e) && usable(e, i) && !others.includes(e)) others.push(e);
-    if (selected.length > 0) {
-      entry = pickEntry(selected);
-      matched = i === 0 ? 'exact' : 'normalized';
-      for (const e of selected) if (e !== entry && !others.includes(e)) others.push(e);
-      break;
+  const find = (allowed: (e: Entry) => boolean, extra: string[] = []) => {
+    for (const [i, variant] of [...variants, ...extra].entries()) {
+      const listed = feed.index.get(variant);
+      if (!listed) continue;
+      const selected = listed.filter((e) => allowed(e) && usable(e, i));
+      for (const e of listed) if (!allowed(e) && usable(e, i) && !others.includes(e)) others.push(e);
+      if (selected.length > 0) {
+        entry = pickEntry(selected);
+        matched = i === 0 ? 'exact' : 'normalized';
+        for (const e of selected) if (e !== entry && !others.includes(e)) others.push(e);
+        return;
+      }
     }
-  }
-  if (!entry) {
     for (const variant of variants) {
       const alias = anthropicAlias(feed, variant, allowed);
       if (alias) {
         entry = alias;
         matched = 'alias';
-        break;
+        return;
       }
     }
-  }
+    // "o1-mini-2024-09-12" is a snapshot of "o1-mini". Once the model is shut down, so is the snapshot.
+    for (const variant of variants) {
+      const undated = DATED_SNAPSHOT.exec(variant)?.[1];
+      const listed = undated ? (feed.index.get(undated) ?? []).filter(allowed) : [];
+      const parent = listed.length ? pickEntry(listed) : null;
+      if (parent && statusOf(parent, today) === 'retired') {
+        entry = parent;
+        matched = 'normalized';
+        inferred = 'snapshot-of-retired-model';
+        return;
+      }
+    }
+  };
+
+  if (platform) {
+    // Azure lists versions as "gpt-4o@2024-05-13"; code writes "gpt-4o-2024-05-13".
+    const versioned = variants.map((v) => v.replace(/-(\d{4}-\d{2}-\d{2})$/, '@$1')).filter((v) => !variants.includes(v));
+    find((e) => providerSlug(e.provider) === platform, versioned);
+    if (!entry) {
+      // Not listed on that platform: the first-party date does not apply there. Show it, don't judge by it.
+      find(providerAllowed);
+      const demoted = entry as Entry | null;
+      if (demoted && !others.includes(demoted)) others.unshift(demoted);
+      entry = null;
+      matched = null;
+      inferred = undefined;
+    }
+  } else find(providerAllowed);
+  const allowed = platform ? (e: Entry) => providerSlug(e.provider) === platform || providerAllowed(e) : providerAllowed;
+  const found = entry as Entry | null;
+  if (found?.inferred) inferred ??= found.inferred;
 
   const alsoListed: OtherListing[] = others.map((e) => ({
     provider: e.provider,
@@ -185,7 +261,7 @@ export function checkModel(feed: Feed, id: string, options: CheckOptions = {}): 
     shutdownDate: e.shutdownDate,
   }));
 
-  if (!entry) {
+  if (!found) {
     return {
       id,
       status: 'not_listed',
@@ -204,17 +280,18 @@ export function checkModel(feed: Feed, id: string, options: CheckOptions = {}): 
   }
   return {
     id,
-    status: statusOf(entry, today),
+    status: statusOf(found, today),
     matched,
-    modelId: entry.id,
-    provider: entry.provider,
-    shutdownDate: entry.shutdownDate,
-    daysUntilShutdown: entry.shutdownDate ? daysBetween(today, entry.shutdownDate) : null,
-    replacements: entry.replacements,
-    currentReplacement: currentReplacement(feed, entry, today, allowed),
-    replacementNote: entry.replacementNote,
-    reroutedTo: entry.reroutedTo,
-    url: entry.url,
+    modelId: found.id,
+    provider: found.provider,
+    shutdownDate: found.shutdownDate,
+    daysUntilShutdown: found.shutdownDate ? daysBetween(today, found.shutdownDate) : null,
+    replacements: found.replacements,
+    currentReplacement: currentReplacement(feed, found, today, allowed),
+    replacementNote: found.replacementNote,
+    reroutedTo: found.reroutedTo,
+    url: found.url,
     alsoListed,
+    ...(inferred ? { inferred } : {}),
   };
 }

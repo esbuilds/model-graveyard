@@ -158,7 +158,22 @@ interface LineOptions extends ScanOptions {
   backtickStrings?: boolean;
   /** Python: is this offset in the file inside a triple-quoted string (a docstring or prompt text)? */
   inTriple?: (offset: number) => boolean;
+  /** Config files: this line is a list item under a key that names models ("models:\n  - o3"). */
+  inModelList?: boolean;
+  /** Collects short quoted IDs that only count if a clear finding sits within a few lines. */
+  deferred?: Finding[];
 }
+
+/** Key that a bare short ID is the value of: "MODEL=", "fallback_model: ", "engine = '". */
+const BARE_KEY = /(model|engine)[\w.-]*["']?\s*[:=]\s*["']?$/i;
+/** Command-line flag before a bare ID: "llm -m o3", "codex exec --model o3". */
+const BARE_FLAG = /(^|\s)(--model|-m)(\s+|=)["']?$/;
+/** What may follow a bare ID that is a whole value: a closing quote, a comma, a comment. */
+const BARE_TAIL = /^["']?\s*,?\s*((#|\/\/).*)?$/;
+/** A YAML key that opens a block of model IDs: "models:", "fallback_models:". */
+const MODEL_LIST_KEY = /^\s*-?\s*["']?[\w.-]*(model|engine)[\w.-]*["']?\s*:\s*(#.*)?$/i;
+/** How far, in lines, a clear finding vouches for a short quoted ID next to it. */
+const NEIGHBOR_LINES = 3;
 
 /** Text before the ID that marks an example, not a setting: form placeholders, "e.g.". */
 const EXAMPLE_LEAD = /placeholder|\be\.g\.|for example/i;
@@ -250,12 +265,29 @@ function scanLine(line: string, lineNumber: number, feed: Feed, options: LineOpt
     comment ??= commentStart(line);
     if (comment !== -1 && match.index >= comment) continue;
 
+    const finding = { text: token, line: lineNumber, column: match.index + 1, result };
     if (isAmbiguous(result.modelId.toLowerCase())) {
+      if (result.matched !== 'exact' || before === '`') continue;
+      if (!quoted) {
+        // Config and shell files write short IDs bare: "MODEL=o3", "model: o3", "--model o3",
+        // or as a list item under a models key. The ID has to be the whole value.
+        if (strict) continue;
+        const tail = line.slice(match.index + token.length);
+        const value = BARE_TAIL.test(tail) && (BARE_KEY.test(head) || (options.inModelList === true && /^\s*-\s*$/.test(head)));
+        const flag = BARE_FLAG.test(head) && /^["']?(\s|$)/.test(tail);
+        if (!value && !flag) continue;
+        out.push(finding);
+        continue;
+      }
       // ponytail: fixed 40-char window around the ID; a real parser if multi-line calls start getting missed.
       const near = line.slice(Math.max(0, match.index - 40), match.index + token.length + 40);
-      if (result.matched !== 'exact' || !quoted || before === '`' || !/model|engine/i.test(near)) continue;
+      if (!/model|engine/i.test(near)) {
+        // A quoted "o3" in a catalog next to IDs that do count ({"o3": ..., "gpt-5-mini": ...}) is decided later.
+        options.deferred?.push(finding);
+        continue;
+      }
     }
-    out.push({ text: token, line: lineNumber, column: match.index + 1, result });
+    out.push(finding);
   }
 }
 
@@ -269,11 +301,28 @@ export function scanText(text: string, feed: Feed, options: ScanOptions = {}): F
 
 function scanLines(text: string, feed: Feed, options: LineOptions): Finding[] {
   const findings: Finding[] = [];
+  const deferred: Finding[] = [];
   const lines = text.split('\n');
   let offset = 0;
+  // Indent of the open "models:" key, while the lines below it are its list items.
+  let listIndent = -1;
   for (let i = 0; i < lines.length; i++) {
-    scanLine(lines[i]!, i + 1, feed, options, findings, offset);
-    offset += lines[i]!.length + 1;
+    const line = lines[i]!;
+    let inModelList = false;
+    if (!options.strict) {
+      const indent = line.length - line.trimStart().length;
+      const item = /^\s*-\s/.test(line);
+      if (listIndent !== -1 && line.trim() !== '' && !(item && indent >= listIndent) && indent <= listIndent) listIndent = -1;
+      inModelList = listIndent !== -1 && item;
+      if (MODEL_LIST_KEY.test(line)) listIndent = indent;
+    }
+    scanLine(line, i + 1, feed, { ...options, inModelList, deferred }, findings, offset);
+    offset += line.length + 1;
+  }
+  if (deferred.length) {
+    const clear = findings.filter((f) => !isAmbiguous(f.result.modelId!.toLowerCase())).map((f) => f.line);
+    for (const f of deferred) if (clear.some((line) => Math.abs(line - f.line) <= NEIGHBOR_LINES)) findings.push(f);
+    findings.sort((a, b) => a.line - b.line || a.column - b.column);
   }
   return findings;
 }
@@ -338,7 +387,7 @@ interface IgnoreRule {
   dirOnly: boolean;
 }
 
-function globToRegex(glob: string): string {
+export function globToRegex(glob: string): string {
   let out = '';
   for (let i = 0; i < glob.length; i++) {
     const c = glob[i]!;

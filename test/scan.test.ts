@@ -16,7 +16,7 @@ describe('scanText', () => {
 
   it('does not match an ID inside a longer ID', () => {
     // gpt-4 is retired; gpt-4o-mini and gpt-4-custom are different names.
-    expect(scanText(`model = "gpt-4o-mini"\nname = "gpt-4-custom"`, feed, { today })).toHaveLength(0);
+    expect(scanText(`model = "gpt-4-turbo-custom"\nname = "gpt-4-custom"`, feed, { today })).toHaveLength(0);
     expect(scanText(`model = "gpt-4"`, feed, { today })).toHaveLength(1);
   });
 
@@ -38,9 +38,31 @@ describe('scanText', () => {
     expect(scanText(`m = "gpt-4" # model-graveyard-ignore`, feed, { today })).toHaveLength(0);
   });
 
+  it('counts bare short IDs that are a whole config value, flag argument or model list item', () => {
+    const ids = (text: string) => scanText(text, feed, { today }).map((f) => `${f.line}:${f.text}`);
+    expect(ids('MODEL=o3\nOPENAI_MODEL=o3\nmodel: o3\nfallback_model: o3 # cheap\nengine = "o3"')).toEqual(['1:o3', '2:o3', '3:o3', '4:o3', '5:o3']);
+    expect(ids('llm -m o3 "hello"\ncodex exec --model o3\ncodex exec --model=o1')).toEqual(['1:o3', '2:o3', '3:o1']);
+    expect(ids('models:\n  - o3\n  - gpt-4o-mini-2024-07-18\nfallback_models:\n- o1\nother:\n  - o3')).toEqual(['2:o3', '3:gpt-4o-mini-2024-07-18', '5:o1']);
+  });
+
+  it('keeps refusing bare short IDs that are not a model value', () => {
+    expect(scanText('o3 is cheaper than o1', feed, { today })).toHaveLength(0);
+    expect(scanText('model: o3-ish thing', feed, { today })).toHaveLength(0);
+    expect(scanText('tags:\n  - o3', feed, { today })).toHaveLength(0);
+    expect(scanText('MODEL=o3 # ok', feed, { today, strict: true })).toHaveLength(0);
+    expect(scanText('const model = o3;', feed, { today, strict: true })).toHaveLength(0);
+  });
+
+  it('counts a short quoted ID in a catalog next to a clear finding', () => {
+    const catalog = '{\n  "gpt-5-mini": { "price": 1 },\n  "o3": { "price": 2 },\n  "o4-mini": {}\n}';
+    expect(scanText(catalog, feed, { today, strict: true }).map((f) => f.text)).toEqual(['gpt-5-mini', 'o3', 'o4-mini']);
+    // No clear finding nearby: a lone "o3" key stays unproven.
+    expect(scanText('{\n  "o3": { "price": 2 }\n}', feed, { today, strict: true })).toHaveLength(0);
+  });
+
   it('respects the provider filter', () => {
-    expect(scanText(`m = "gpt-4o"`, feed, { today })).toHaveLength(0);
-    expect(scanText(`m = "gpt-4o"`, feed, { today, providers: ['azure'] })).toHaveLength(1);
+    expect(scanText(`m = "gpt-5.2"`, feed, { today })).toHaveLength(0);
+    expect(scanText(`m = "gpt-5.2"`, feed, { today, providers: ['azure'] })).toHaveLength(1);
   });
 });
 
@@ -57,8 +79,8 @@ describe('scanPaths on the fixture app', () => {
   it('finds exactly the dead and dying models', () => {
     expect(Object.keys(byId).sort()).toEqual(
       [
+        'anthropic.claude-3-haiku-20240307-v1:0',
         'claude-3-5-sonnet-20241022',
-        'claude-3-haiku-20240307',
         'davinci',
         'gemini-1.5-flash',
         'gpt-3.5-turbo-0125',

@@ -1,0 +1,10 @@
+{
+  "name": "model-graveyard-claude-plugin",
+  "private": true,
+  "description": "Pins the model-graveyard CLI that the Claude Code plugin runs. Claude Code installs it from package-lock.json when it caches the plugin.",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "model-graveyard": "0.1.0"
+  }
+}

@@ -1,0 +1,54 @@
+# Copy one of these jobs into .github/workflows/model-graveyard.yml in your own repository.
+# Pin `version` (and the action ref) to the release you have tried.
+#
+# basic:     fails the run on retired models, with an annotation on each line that calls one.
+# sarif:     also sends the findings to code scanning (Security > Code scanning), where they
+#            stay listed until fixed. Needs GitHub code scanning on the repository.
+# pr-only:   on pull requests, only the lines the pull request adds or changes count, so
+#            old code doesn't block a new pull request. The scheduled job still sees everything.
+
+name: model-graveyard
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 9 * * 1' # Mondays: a model can retire with no commit on your side
+
+jobs:
+  basic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: esbuilds/model-graveyard@v0.1.1
+        with:
+          fail-within: 30 # also fail on models shutting down in the next 30 days
+
+  sarif:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: esbuilds/model-graveyard@v0.1.1
+        with:
+          sarif-file: model-graveyard.sarif
+      # Upload even when the scan step failed, which is exactly when there is something to see.
+      - if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: model-graveyard.sarif
+          category: model-graveyard
+
+  pr-only:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # --changed needs the merge-base with the base branch
+      - uses: esbuilds/model-graveyard@v0.1.1
+        with:
+          changed: true

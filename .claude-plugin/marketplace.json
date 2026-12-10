@@ -1,0 +1,16 @@
+{
+  "name": "model-graveyard",
+  "description": "model-graveyard for Claude Code: a hook that flags retired LLM model IDs as Claude writes them, plus MCP tools to check an ID first.",
+  "owner": {
+    "name": "esbuilds",
+    "url": "https://github.com/esbuilds"
+  },
+  "plugins": [
+    {
+      "name": "model-graveyard",
+      "source": "./plugin",
+      "description": "Warns Claude when an edit writes a retired or soon-to-retire LLM model ID, and gives it check_model and suggest_fix MCP tools to look an ID up first.",
+      "category": "development"
+    }
+  ]
+}

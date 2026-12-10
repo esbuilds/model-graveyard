@@ -43,15 +43,47 @@ How to use the result:
   - not-due: the model still works. fix_within_days includes it.
   - unwritable: the file is not valid UTF-8.
 
+## Instructions to put in AGENTS.md, CLAUDE.md or .cursor/rules
+
+The same text as the "Tell your agent" section of the README:
+
+## LLM model IDs
+
+Model names you remember from training are often shut down. Before you write or change an LLM model ID (a `model=` argument, a config value, an environment variable), check it:
+
+    npx -y model-graveyard check <model-id> --json
+
+Or call the `check_model` MCP tool if it is connected. Each entry in the CLI's `results` has the same fields as the tool's answer. If `status` is `retired` or `retiring`, use `currentReplacement` instead, unless the user asked for that exact ID. If `replacementNote` is set, the replacement needs more than a new ID: do what it says. `not_listed` means no shutdown is announced. It does not prove the ID exists.
+
 ## MCP server setup
 
 Command: npx -y model-graveyard mcp
 Transport: stdio. Two tools: check_model and suggest_fix.
+MCP registry name: io.github.esbuilds/model-graveyard (server.json)
 
 Claude Code: claude mcp add model-graveyard -- npx -y model-graveyard mcp
+Claude Code plugin (hook and MCP server together): /plugin marketplace add esbuilds/model-graveyard, then /plugin install model-graveyard@model-graveyard
+Codex: codex mcp add model-graveyard -- npx -y model-graveyard mcp
 
-JSON config:
+JSON config (Claude Desktop claude_desktop_config.json, Cursor .cursor/mcp.json, VS Code .mcp.json at the workspace root or ~/.copilot/mcp-config.json):
 { "mcpServers": { "model-graveyard": { "command": "npx", "args": ["-y", "model-graveyard", "mcp"] } } }
+Cursor and VS Code also accept "type": "stdio" in the entry. The older .vscode/mcp.json uses "servers" in place of "mcpServers".
+
+Codex TOML (~/.codex/config.toml, or .codex/config.toml in a trusted project):
+[mcp_servers.model-graveyard]
+command = "npx"
+args = ["-y", "model-graveyard", "mcp"]
+
+## Other installs
+
+pre-commit (.pre-commit-config.yaml). Builds its own Node, so it works in Python repos without Node:
+repos:
+  - repo: https://github.com/esbuilds/model-graveyard
+    rev: v0.1.1
+    hooks:
+      - id: model-graveyard
+
+Python (PyPI package model-graveyard, not published yet; bundles Node through nodejs-wheel-binaries): uvx model-graveyard ., pipx run model-graveyard ., pip install model-graveyard. Same CLI and flags.
 
 ## CLI
 
@@ -127,7 +159,8 @@ Works from ESM (import) and CommonJS (require). Node 20 or newer.
 - --fix keeps the way an ID was written: quotes, Google's models/ prefix, and the provider's own name as a prefix (openai/gpt-4-turbo becomes openai/gpt-5.6-sol). It keeps line endings, a BOM and the file mode, and a second run changes nothing.
 - --fix never chooses between several replacements and never invents one. Those are listed for a person.
 - A replacement is a different model. A swap with no note can still change behavior, limits or price. Run the tests after applying a fix.
-- Azure and Google Vertex are off by default. They list the same IDs as OpenAI and Anthropic with different dates. Pass provider "azure" or "vertex" when the code targets those platforms. When an ID is only listed there, the result is not_listed with the reseller entries in alsoListed.
+- AWS Bedrock, Azure and Google Vertex retire models on their own dates. An ID written in a platform form (us.anthropic.claude-...-v1:0, bedrock/..., azure/..., vertex_ai/..., publishers/..., name@version) is judged only by that platform's listing; with no listing it is not_listed and the first-party entry is in alsoListed. Plain IDs (gpt-5) are judged by the first-party provider; pass provider "azure" or "vertex" to see those platforms' dates for plain IDs.
+- "inferred" on a result means the status is a reading of the provider's page, not a row for that exact ID (a dated snapshot of a shut-down model; gpt-4o, whose every snapshot is listed for shutdown).
 - checkModel matches case-insensitively. The scanner is stricter: it skips IDs with capitals ("GPT-4" is prose). These spellings resolve to the base ID: models/gemini-2.0-flash, openai/gpt-4-turbo, us.anthropic.claude-3-haiku-20240307-v1:0, claude-3-5-sonnet@20240620, ft:gpt-3.5-turbo-0125:org::id.
 - Undated Anthropic aliases (claude-sonnet-4-5, claude-3-5-sonnet-latest) resolve to the dated snapshot. matched is "alias" in that case.
 - OpenRouter-style Claude IDs with a dot (anthropic/claude-3.5-sonnet) resolve too.
@@ -135,5 +168,5 @@ Works from ESM (import) and CommonJS (require). Node 20 or newer.
 - The scanner reports IDs your code would send, not mentions. In source code the ID has to be a string literal. Comments, prose inside strings, startsWith("gpt-4") checks, regexes, and links to docs pages are skipped. In YAML, TOML, .env, Dockerfile and shell files a bare value (model: gpt-4) counts. In notebooks only code cells are read.
 - Skipped when walking a directory: node_modules, .git, build output, lockfiles, minified files, files over 2 MB, and anything in .gitignore. A path that names a file is always scanned.
 - Markdown files are not scanned unless you pass --ext md or name the file.
-- Word-like IDs (command, whisper, ada, o1) are only reported when quoted alone on a line that mentions "model" or "engine".
+- Word-like or very short IDs (command, whisper, ada, o1, o3) are reported when quoted alone on a line that mentions "model" or "engine", when they are the whole value of a model setting in a config or shell file (MODEL=o3, model: o3, --model o3, - o3 under models:), or when quoted within three lines of an ID that counts on its own.
 - The feed refreshes at most every 12 hours and is cached in ~/.cache/model-graveyard. The refresh waits 1.5 seconds at most, then falls back. The last line of CLI output says which data was used. Set MODEL_GRAVEYARD_OFFLINE=1 to disable the refresh, MODEL_GRAVEYARD_CACHE_DIR to move the cache. MODEL_GRAVEYARD_FEED_URL points the refresh at a mirror.
