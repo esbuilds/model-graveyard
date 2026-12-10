@@ -2,9 +2,9 @@
 // the MCP registry entry, and the Python wrapper. These check that each one agrees
 // with the code it wraps, and run the plugin's hook and MCP server for real.
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { delimiter, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
@@ -170,6 +170,33 @@ describe('Python package', () => {
 
   it('names the MCP server in its README, which the registry reads for PyPI packages', () => {
     expect(read('python/README.md')).toContain(`<!-- mcp-name: ${pkg.mcpName} -->`);
+  });
+
+  // The wheel build (hatch_build.py) copies dist/*.js into model_graveyard/_cli. This lays
+  // out the same tree by hand and runs the entry point. Without nodejs-wheel-binaries
+  // installed, it falls back to the node on PATH, which is the one running these tests.
+  const python = ['python3', 'python'].find((cmd) => spawnSync(cmd, ['--version']).status === 0);
+  it.skipIf(!python)('runs the bundled CLI through the Python entry point', () => {
+    const site = mkdtempSync(join(tmpdir(), 'mg-py-'));
+    cpSync(join(root, 'python/src/model_graveyard'), join(site, 'model_graveyard'), { recursive: true });
+    const cliDir = join(site, 'model_graveyard', '_cli');
+    mkdirSync(cliDir, { recursive: true });
+    for (const file of readdirSync(join(root, 'dist'))) {
+      if (file.endsWith('.js') && !file.startsWith('index.')) cpSync(join(root, 'dist', file), join(cliDir, file));
+    }
+    writeFileSync(join(cliDir, 'package.json'), JSON.stringify({ type: 'module' }));
+    const run = (args: string[]) =>
+      spawnSync(python!, ['-c', `import sys; from model_graveyard import main; sys.exit(main(${JSON.stringify(args)}))`], {
+        cwd: site,
+        env: { ...process.env, PATH: `${dirname(process.execPath)}${delimiter}${process.env.PATH}`, MODEL_GRAVEYARD_CACHE_DIR: join(site, 'cache') },
+        encoding: 'utf8',
+      });
+    const version = run(['--version']);
+    expect(version.stdout.trim()).toBe(pkg.version);
+    expect(version.status).toBe(0);
+    const check = run(['check', 'gpt-4-turbo', '--offline']);
+    expect(check.stdout).toContain('gpt-4-turbo');
+    expect(check.status).toBe(1);
   });
 });
 
