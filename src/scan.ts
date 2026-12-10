@@ -338,7 +338,7 @@ interface IgnoreRule {
   dirOnly: boolean;
 }
 
-function globToRegex(glob: string): string {
+export function globToRegex(glob: string): string {
   let out = '';
   for (let i = 0; i < glob.length; i++) {
     const c = glob[i]!;
