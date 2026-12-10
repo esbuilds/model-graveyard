@@ -1,0 +1,30 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.esbuilds/model-graveyard",
+  "title": "model-graveyard",
+  "description": "Check an LLM model ID for retirement before writing it, and get a diff that swaps retired IDs.",
+  "repository": {
+    "url": "https://github.com/esbuilds/model-graveyard",
+    "source": "github"
+  },
+  "websiteUrl": "https://github.com/esbuilds/model-graveyard#mcp-server",
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "model-graveyard",
+      "version": "0.1.0",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ]
+    }
+  ]
+}

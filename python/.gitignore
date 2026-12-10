@@ -1,0 +1,6 @@
+# Copied from ../dist by hatch_build.py at build time
+src/model_graveyard/_cli/
+dist/
+build/
+*.egg-info/
+__pycache__/

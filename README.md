@@ -55,7 +55,35 @@ Or add it to a project:
 npm install --save-dev model-graveyard
 ```
 
-Needs Node 20 or newer.
+The npm package needs Node 20 or newer. The pre-commit hook and the Python package below bring their own Node, so a Python project doesn't need Node installed.
+
+**pre-commit.** Add this to `.pre-commit-config.yaml`:
+
+```yaml
+repos:
+  - repo: https://github.com/esbuilds/model-graveyard
+    rev: v0.1.1
+    hooks:
+      - id: model-graveyard
+```
+
+pre-commit downloads Node and builds the CLI the first time it runs, which takes about 20 seconds, then reuses it. The hook checks staged source and config files (the same types a scan reads, not Markdown) and fails the commit when one calls a retired model. Models with a shutdown date only warn. To make those fail too, add `args: [--fail-within, '30']` under the hook.
+
+**Python (uvx, pipx, pip).** The PyPI package is not published yet. Once it is:
+
+```sh
+uvx model-graveyard .
+pipx run model-graveyard check gpt-4-turbo
+pip install model-graveyard
+```
+
+It runs the same CLI with a Node runtime from the `nodejs-wheel-binaries` wheel.
+
+**CI.** See [CI](#ci).
+
+**Claude Code plugin.** The hook and the MCP server in one install. See [Claude Code plugin](#claude-code-plugin).
+
+**Other agents and editors.** Cursor, Codex, VS Code, Claude Desktop and any other MCP client: see [MCP clients](#mcp-clients). To make any agent check IDs before it writes them, see [Tell your agent](#tell-your-agent).
 
 ## CLI
 
@@ -428,15 +456,74 @@ The hook only informs. It never denies or approves an edit, so your permission s
 
 The `npx` form is the fallback. The command for a project dependency or a global install skips npx and runs in about 40 ms.
 
+## Claude Code plugin
+
+The plugin installs the hook above and the MCP server below together, for every project:
+
+```
+/plugin marketplace add esbuilds/model-graveyard
+/plugin install model-graveyard@model-graveyard
+```
+
+From a shell: `claude plugin marketplace add esbuilds/model-graveyard`, then `claude plugin install model-graveyard@model-graveyard`.
+
+Claude Code installs a pinned copy of the CLI inside the plugin, so the hook runs it directly with node (about 50 ms per edit) and nothing goes through npx. The MCP tools show up as `check_model` and `suggest_fix` under `plugin:model-graveyard:model-graveyard` in `/mcp`. If you already ran `install-hook`, remove that hook from your settings file, or Claude gets the same note twice.
+
 ## MCP server
 
 Two tools over stdio: `check_model` and `suggest_fix`. The hook above catches a bad ID after the agent wrote it. `check_model` lets it ask first, and works in any MCP client. `suggest_fix` returns the `--fix` diff for a file, a directory or a piece of text, and never writes.
+
+### MCP clients
+
+Every client starts the same command, `npx -y model-graveyard mcp`, over stdio. Only the file differs.
+
+Claude Code (or use the [plugin](#claude-code-plugin), which adds the hook too):
 
 ```sh
 claude mcp add model-graveyard -- npx -y model-graveyard mcp
 ```
 
-Or in any MCP client config:
+Cursor, in `.cursor/mcp.json` for one project or `~/.cursor/mcp.json` for all of them:
+
+```json
+{
+  "mcpServers": {
+    "model-graveyard": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "model-graveyard", "mcp"]
+    }
+  }
+}
+```
+
+Codex (CLI, IDE extension and desktop app share it), in `~/.codex/config.toml`, or `.codex/config.toml` in a trusted project:
+
+```toml
+[mcp_servers.model-graveyard]
+command = "npx"
+args = ["-y", "model-graveyard", "mcp"]
+```
+
+Or: `codex mcp add model-graveyard -- npx -y model-graveyard mcp`.
+
+VS Code (Copilot), in `.mcp.json` at the workspace root, or `~/.copilot/mcp-config.json` for every workspace:
+
+```json
+{
+  "mcpServers": {
+    "model-graveyard": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "model-graveyard", "mcp"]
+    }
+  }
+}
+```
+
+An older `.vscode/mcp.json` uses `"servers"` in place of `"mcpServers"`, with the same entry inside. VS Code now treats that file as legacy.
+
+Claude Desktop: Settings, Developer, Edit Config opens `claude_desktop_config.json` (`~/Library/Application Support/Claude/` on macOS, `%APPDATA%\Claude\` on Windows). Add:
 
 ```json
 {
@@ -448,6 +535,12 @@ Or in any MCP client config:
   }
 }
 ```
+
+Then restart Claude Desktop. Any other client that takes an `mcpServers` map works with the same entry. Without Node, use `"command": "uvx", "args": ["model-graveyard", "mcp"]` once the PyPI package is published.
+
+`server.json` describes the server for the [MCP registry](https://registry.modelcontextprotocol.io) as `io.github.esbuilds/model-graveyard`.
+
+### Tools
 
 `check_model` takes `{ "id": "gpt-4-turbo" }` with an optional `"provider"`, and returns:
 
@@ -493,6 +586,24 @@ Or in any MCP client config:
 ```
 
 Entries are shortened here: each edit and skip also carries the model, provider, status and shutdown date, and each skip a `detail` sentence. `fixedText` is only present when you passed `text`. An edit with a non-empty `notes` list is not a plain swap. The fixer is loaded the first time `suggest_fix` is called, so a session that only checks IDs does not pay for it.
+
+## Tell your agent
+
+Agents that can't run the hook or the MCP server can still check an ID before writing it, if you tell them to. Paste this into `AGENTS.md`, `CLAUDE.md`, or a rule file in `.cursor/rules/`:
+
+<!-- agent-instructions:start -->
+```md
+## LLM model IDs
+
+Model names you remember from training are often shut down. Before you write or change an LLM model ID (a `model=` argument, a config value, an environment variable), check it:
+
+    npx -y model-graveyard check <model-id> --json
+
+Or call the `check_model` MCP tool if it is connected. Each entry in the CLI's `results` has the same fields as the tool's answer. If `status` is `retired` or `retiring`, use `currentReplacement` instead, unless the user asked for that exact ID. If `replacementNote` is set, the replacement needs more than a new ID: do what it says. `not_listed` means no shutdown is announced. It does not prove the ID exists.
+```
+<!-- agent-instructions:end -->
+
+The same text is in [llms.txt](llms.txt), for agents that read that file.
 
 ## Library
 

@@ -1,6 +1,7 @@
 {
   "name": "model-graveyard",
   "version": "0.1.0",
+  "mcpName": "io.github.esbuilds/model-graveyard",
   "description": "Find retired and soon-to-retire LLM model IDs in your code. CLI scanner plus an MCP tool so agents can check a model before writing it.",
   "keywords": [
     "llm",
@@ -57,7 +58,7 @@
     "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsup",
     "typecheck": "tsc --noEmit",
     "pretest": "npm run build",
-    "prepack": "npm run build",
+    "prepare": "node scripts/prepare.mjs",
     "test": "vitest run",
     "update-snapshot": "npm run build && node scripts/update-snapshot.mjs"
   },

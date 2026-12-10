@@ -1,0 +1,65 @@
+# Builds the Python package in python/ (the npm CLI plus a Node runtime from
+# nodejs-wheel-binaries) and publishes it to PyPI. Manual only: run it from the
+# Actions tab, or `gh workflow run pypi.yml`, after the same version is on npm.
+#
+# Uses PyPI trusted publishing, so there are no secrets. One-time setup on pypi.org:
+# add a pending publisher for project "model-graveyard", owner "esbuilds",
+# repository "model-graveyard", workflow "pypi.yml", environment "pypi".
+name: pypi
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Build the CLI
+        run: npm ci && npm run build
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build the sdist and wheel
+        run: |
+          python -m pip install --upgrade build
+          python -m build python --outdir python-dist
+      - name: Install the wheel where there is no Node and run it
+        run: |
+          python -m venv /tmp/smoke
+          /tmp/smoke/bin/pip install python-dist/*.whl
+          expected="$(node -p "require('./package.json').version")"
+          got="$(env PATH=/tmp/smoke/bin:/usr/bin:/bin model-graveyard --version)"
+          test "$got" = "$expected"
+          printf 'MODEL = "gpt-4-turbo"\n' > /tmp/smoke/app.py
+          status=0
+          env PATH=/tmp/smoke/bin:/usr/bin:/bin model-graveyard /tmp/smoke/app.py --offline || status=$?
+          test "$status" = 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-dist
+          path: python-dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/model-graveyard/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: python-dist
+          path: python-dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: python-dist/

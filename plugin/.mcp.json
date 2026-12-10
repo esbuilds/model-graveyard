@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "model-graveyard": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/run.mjs", "mcp"]
+    }
+  }
+}

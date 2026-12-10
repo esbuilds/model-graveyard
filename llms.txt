@@ -43,15 +43,47 @@ How to use the result:
   - not-due: the model still works. fix_within_days includes it.
   - unwritable: the file is not valid UTF-8.
 
+## Instructions to put in AGENTS.md, CLAUDE.md or .cursor/rules
+
+The same text as the "Tell your agent" section of the README:
+
+## LLM model IDs
+
+Model names you remember from training are often shut down. Before you write or change an LLM model ID (a `model=` argument, a config value, an environment variable), check it:
+
+    npx -y model-graveyard check <model-id> --json
+
+Or call the `check_model` MCP tool if it is connected. Each entry in the CLI's `results` has the same fields as the tool's answer. If `status` is `retired` or `retiring`, use `currentReplacement` instead, unless the user asked for that exact ID. If `replacementNote` is set, the replacement needs more than a new ID: do what it says. `not_listed` means no shutdown is announced. It does not prove the ID exists.
+
 ## MCP server setup
 
 Command: npx -y model-graveyard mcp
 Transport: stdio. Two tools: check_model and suggest_fix.
+MCP registry name: io.github.esbuilds/model-graveyard (server.json)
 
 Claude Code: claude mcp add model-graveyard -- npx -y model-graveyard mcp
+Claude Code plugin (hook and MCP server together): /plugin marketplace add esbuilds/model-graveyard, then /plugin install model-graveyard@model-graveyard
+Codex: codex mcp add model-graveyard -- npx -y model-graveyard mcp
 
-JSON config:
+JSON config (Claude Desktop claude_desktop_config.json, Cursor .cursor/mcp.json, VS Code .mcp.json at the workspace root or ~/.copilot/mcp-config.json):
 { "mcpServers": { "model-graveyard": { "command": "npx", "args": ["-y", "model-graveyard", "mcp"] } } }
+Cursor and VS Code also accept "type": "stdio" in the entry. The older .vscode/mcp.json uses "servers" in place of "mcpServers".
+
+Codex TOML (~/.codex/config.toml, or .codex/config.toml in a trusted project):
+[mcp_servers.model-graveyard]
+command = "npx"
+args = ["-y", "model-graveyard", "mcp"]
+
+## Other installs
+
+pre-commit (.pre-commit-config.yaml). Builds its own Node, so it works in Python repos without Node:
+repos:
+  - repo: https://github.com/esbuilds/model-graveyard
+    rev: v0.1.1
+    hooks:
+      - id: model-graveyard
+
+Python (PyPI package model-graveyard, not published yet; bundles Node through nodejs-wheel-binaries): uvx model-graveyard ., pipx run model-graveyard ., pip install model-graveyard. Same CLI and flags.
 
 ## CLI
 
