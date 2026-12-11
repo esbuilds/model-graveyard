@@ -152,7 +152,7 @@ checkModel, scanText, scanFileText, scanPaths are synchronous. Only loadFeed is 
 
 CheckResult fields: id, status, matched ("exact" | "normalized" | "alias" | null), modelId, provider, shutdownDate (YYYY-MM-DD or null), daysUntilShutdown (negative once retired, null without a date), replacements (string[]), currentReplacement (string or null), replacementNote (string or null: the provider's wording when the replacement is more than an ID swap), reroutedTo (string or null: the model that answers requests when status is "rerouted"), url, alsoListed.
 
-Works from ESM (import) and CommonJS (require). Node 20 or newer.
+Works from ESM (import) and CommonJS (require). Node 22 or newer.
 
 ## Things to know
 

@@ -32,7 +32,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     if node is None:
         sys.stderr.write(
             "model-graveyard: no Node runtime found. Reinstall with its dependencies "
-            "(pip install model-graveyard) or install Node 20 or newer.\n"
+            "(pip install model-graveyard) or install Node 22 or newer.\n"
         )
         return 2
     command = [node, str(cli_path()), *args]
