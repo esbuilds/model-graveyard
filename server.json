@@ -8,13 +8,13 @@
     "source": "github"
   },
   "websiteUrl": "https://github.com/esbuilds/model-graveyard#mcp-server",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "model-graveyard",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

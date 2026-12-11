@@ -1,6 +1,6 @@
 {
   "name": "model-graveyard",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "mcpName": "io.github.esbuilds/model-graveyard",
   "description": "Find retired and soon-to-retire LLM model IDs in your code. CLI scanner plus an MCP tool so agents can check a model before writing it.",
   "keywords": [

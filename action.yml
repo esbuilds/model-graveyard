@@ -29,7 +29,7 @@ inputs:
   version:
     description: The model-graveyard version to run from npm.
     required: false
-    default: '0.1.1'
+    default: '0.2.0'
   args:
     description: Extra flags passed as they are, for example "--provider all --offline".
     required: false
