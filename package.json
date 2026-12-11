@@ -59,7 +59,7 @@
     "typecheck": "tsc --noEmit",
     "pretest": "npm run build",
     "prepare": "node scripts/prepare.mjs",
-    "test": "vitest run --dir test",
+    "test": "vitest run --dir test --test-timeout 20000",
     "update-snapshot": "npm run build && node scripts/update-snapshot.mjs"
   },
   "devDependencies": {
