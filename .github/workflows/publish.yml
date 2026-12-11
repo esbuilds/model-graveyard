@@ -1,0 +1,70 @@
+# Publishes to npm and the MCP registry when a GitHub release is published. The
+# release tag must match package.json and server.json: tag v0.1.2 needs 0.1.2 in all three.
+#
+# No secrets. npm uses trusted publishing, which also attaches provenance. One-time
+# setup on npmjs.com: package model-graveyard > Settings > Trusted Publisher >
+# GitHub Actions, user "esbuilds", repository "model-graveyard", workflow "publish.yml".
+# The MCP registry accepts this repository's OIDC token for io.github.esbuilds/*.
+name: publish
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.26
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      # Node 24 for npm 11.5.1+, which trusted publishing needs.
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Check the tag against package.json and server.json
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          v="$(node -p "require('./package.json').version")"
+          s="$(node -p "require('./server.json').version")"
+          p="$(node -p "require('./server.json').packages[0].version")"
+          if [ "$TAG" != "v$v" ] || [ "$s" != "$v" ] || [ "$p" != "$v" ]; then
+            echo "::error::Tag $TAG, package.json $v, server.json $s, server.json package $p"
+            exit 1
+          fi
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Publish to npm
+        run: npm publish
+
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Download and verify mcp-publisher
+        run: |
+          set -euo pipefail
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+          rm -f "$archive" "$archive.sigstore.json"
+      - name: Publish to the MCP registry
+        run: |
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish
