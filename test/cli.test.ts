@@ -264,7 +264,8 @@ describe('output formats', () => {
   });
 });
 
-describe('--changed', () => {
+// Each test spawns git a dozen times; Windows runners take up to ~7s for that.
+describe('--changed', { timeout: 30_000 }, () => {
   function git(cwd: string, ...args: string[]) {
     const res = spawnSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.com', '-c', 'commit.gpgsign=false', ...args], { cwd, env, encoding: 'utf8' });
     if (res.status !== 0) throw new Error(`git ${args.join(' ')}: ${res.stderr}`);
