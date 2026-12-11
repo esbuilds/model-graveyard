@@ -5,27 +5,37 @@
 # setup on npmjs.com: package model-graveyard > Settings > Trusted Publisher >
 # GitHub Actions, user "esbuilds", repository "model-graveyard", workflow "publish.yml".
 # The MCP registry accepts this repository's OIDC token for io.github.esbuilds/*.
+#
+# If a run fails partway, run it again from the Actions tab with the release tag
+# (gh workflow run publish.yml -f tag=v0.2.0). A version already on npm is skipped.
 name: publish
 
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish, for example v0.2.0
+        required: true
 
 permissions:
   contents: read
 
 jobs:
   publish:
-    if: ${{ !github.event.release.prerelease }}
+    if: ${{ github.event_name == 'workflow_dispatch' || !github.event.release.prerelease }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
       id-token: write
     env:
       MCP_PUBLISHER_VERSION: v1.8.26
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
           persist-credentials: false
       # Node 24 for npm 11.5.1+, which trusted publishing needs.
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -33,9 +43,8 @@ jobs:
           node-version: 24
           registry-url: https://registry.npmjs.org
       - name: Check the tag against package.json and server.json
-        env:
-          TAG: ${{ github.event.release.tag_name }}
         run: |
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "::error::Not a release tag: $TAG"; exit 1; fi
           v="$(node -p "require('./package.json').version")"
           s="$(node -p "require('./server.json').version")"
           p="$(node -p "require('./server.json').packages[0].version")"
@@ -47,7 +56,22 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - name: Publish to npm
-        run: npm publish
+        run: |
+          if npm view "model-graveyard@${TAG#v}" version >/dev/null 2>&1; then
+            echo "${TAG#v} is already on npm, skipping"
+          else
+            npm publish
+          fi
+      # npm takes a few minutes to serve a new version, and the MCP registry checks
+      # that it exists before accepting the server.
+      - name: Wait for npm to serve the version
+        run: |
+          for i in $(seq 1 60); do
+            npm view "model-graveyard@${TAG#v}" version >/dev/null 2>&1 && exit 0
+            sleep 15
+          done
+          echo "::error::model-graveyard@${TAG#v} still not on npm after 15 minutes"
+          exit 1
 
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - name: Download and verify mcp-publisher
@@ -67,4 +91,8 @@ jobs:
       - name: Publish to the MCP registry
         run: |
           ./mcp-publisher login github-oidc
-          ./mcp-publisher publish
+          for i in 1 2 3 4 5; do
+            ./mcp-publisher publish && exit 0
+            sleep 60
+          done
+          exit 1
