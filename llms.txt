@@ -79,7 +79,7 @@ args = ["-y", "model-graveyard", "mcp"]
 pre-commit (.pre-commit-config.yaml). Builds its own Node, so it works in Python repos without Node:
 repos:
   - repo: https://github.com/esbuilds/model-graveyard
-    rev: v0.1.1
+    rev: v0.2.0
     hooks:
       - id: model-graveyard
 
