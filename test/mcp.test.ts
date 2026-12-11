@@ -32,6 +32,9 @@ describe('mcp server', () => {
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name)).toEqual(['check_model', 'suggest_fix']);
     expect(tools[0]!.inputSchema.required).toEqual(['id']);
+    for (const tool of tools) {
+      expect(tool.annotations).toEqual({ readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true });
+    }
   });
 
   it('suggest_fix returns a diff for text and writes nothing', async () => {
