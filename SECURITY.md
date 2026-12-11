@@ -1,6 +1,6 @@
 # Security
 
-Report a vulnerability privately through GitHub: the **Security** tab of this repository, then **Report a vulnerability**. Please don't open a public issue for it.
+Report a vulnerability privately at https://github.com/esbuilds/model-graveyard/security/advisories/new (the **Security** tab, then **Report a vulnerability**). Please don't open a public issue for it.
 
 You'll get a reply within a week. Fixes go into the latest release only, so the supported version is whatever is newest on npm.
 
