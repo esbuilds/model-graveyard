@@ -21,7 +21,7 @@ classifiers = [
   "Topic :: Software Development :: Quality Assurance",
 ]
 # Ships a Node runtime as a wheel, so the CLI runs on machines without Node.
-dependencies = ["nodejs-wheel-binaries>=20"]
+dependencies = ["nodejs-wheel-binaries>=22"]
 
 [project.urls]
 Homepage = "https://github.com/esbuilds/model-graveyard"

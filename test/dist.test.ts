@@ -165,7 +165,7 @@ describe('Python package', () => {
     expect(field('name')).toBe('model-graveyard');
     expect(field('version')).toBe(pkg.version);
     expect(pyproject).toContain('model-graveyard = "model_graveyard.__main__:main"');
-    expect(pyproject).toContain('"nodejs-wheel-binaries>=20"');
+    expect(pyproject).toContain('"nodejs-wheel-binaries>=22"');
   });
 
   it('names the MCP server in its README, which the registry reads for PyPI packages', () => {

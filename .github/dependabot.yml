@@ -11,7 +11,7 @@ updates:
         dependency-type: development
         update-types: [minor, patch]
     ignore:
-      # Tracks the oldest supported Node (engines >=20), not the newest.
+      # Tracks the oldest supported Node (engines >=22), not the newest.
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
       # TypeScript 7 has no compiler API, which rollup-plugin-dts (tsup's .d.ts

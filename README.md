@@ -55,7 +55,7 @@ Or add it to a project:
 npm install --save-dev model-graveyard
 ```
 
-The npm package needs Node 20 or newer. The pre-commit hook and the Python package below bring their own Node, so a Python project doesn't need Node installed.
+The npm package needs Node 22 or newer. The pre-commit hook and the Python package below bring their own Node, so a Python project doesn't need Node installed.
 
 **pre-commit.** Add this to `.pre-commit-config.yaml`:
 
@@ -214,7 +214,7 @@ The job fails when a model you call is already shut down, and each line that cal
 | `version` | this release | The npm version to run |
 | `args` | empty | Extra flags, for example `--provider all` |
 
-The action runs `npx --yes model-graveyard@<version>`, so it needs Node 20 or later on the runner. GitHub-hosted runners have it. [docs/examples/workflow.yml](docs/examples/workflow.yml) has three jobs to copy: the basic one, one that uploads SARIF to code scanning, and a pull-request-only one with `changed`.
+The action runs `npx --yes model-graveyard@<version>`, so it needs Node 22 or later on the runner. GitHub-hosted runners have it. [docs/examples/workflow.yml](docs/examples/workflow.yml) has three jobs to copy: the basic one, one that uploads SARIF to code scanning, and a pull-request-only one with `changed`.
 
 Any other CI works the same way, since it is one command with an exit code. Add `--json` or `--format sarif` to feed the result to something else.
 
