@@ -1,5 +1,7 @@
 version: 2
 updates:
+  # Minor and patch updates come as one PR. Majors come one at a time, so a
+  # breaking one doesn't hold the rest back.
   - package-ecosystem: npm
     directory: /
     schedule:
@@ -7,6 +9,15 @@ updates:
     groups:
       dev:
         dependency-type: development
+        update-types: [minor, patch]
+    ignore:
+      # Tracks the oldest supported Node (engines >=20), not the newest.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+      # TypeScript 7 has no compiler API, which rollup-plugin-dts (tsup's .d.ts
+      # build) needs. Revisit when tsup supports it.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
   # Keeps the SHA pins in .github/workflows current.
   - package-ecosystem: github-actions
     directory: /
@@ -15,3 +26,4 @@ updates:
     groups:
       actions:
         patterns: ['*']
+        update-types: [minor, patch]
