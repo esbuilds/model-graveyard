@@ -93,7 +93,10 @@ const SUGGEST_FIX_TOOL = {
   },
 };
 
-const TOOLS = [CHECK_MODEL_TOOL, SUGGEST_FIX_TOOL];
+// Neither tool writes anything. openWorld because the feed comes from the public
+// internet, and MODEL_GRAVEYARD_FEED_URL can point it anywhere.
+const annotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true };
+const TOOLS = [CHECK_MODEL_TOOL, SUGGEST_FIX_TOOL].map((tool) => ({ ...tool, annotations }));
 
 function summaryOf(r: CheckResult): string {
   if (r.status === 'not_listed') {
