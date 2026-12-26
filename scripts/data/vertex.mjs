@@ -7,8 +7,9 @@
 // several IDs ("gemini-3.8-flash or gemini-3.5-flash-lite or Gemma 4"); only the <code> IDs are kept.
 import { expect, htmlTables, isModelId, parseDate, row, runIfMain, section } from './lib.mjs';
 
-const PAGE = 'https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions';
 const CITE = 'https://docs.cloud.google.com/gemini/platform/models/model-versions';
+// hl=en: without it the site sometimes redirects to a translated page, and the headings do not match.
+const PAGE = `${CITE}?hl=en`;
 
 export default async function generate(fetchText) {
   const provider = 'Google Vertex';

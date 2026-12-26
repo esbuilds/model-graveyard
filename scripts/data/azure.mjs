@@ -27,8 +27,10 @@ export function parseReplacement(plain) {
   const text = plain.replace(/\s+/g, ' ').replace(/\s+,/g, ',').trim();
   if (!text || text === '—' || text === '-') return { ids: [], note: null };
   const ids = [];
-  let other = false;
-  for (const part of text.split(/,|\bor\b|\band\b|(?:Transcription|Translation):/)) {
+  // "Global and Data Zone: gpt-6-luna (...) Regional: gpt-5.1 (...)": one ID per deployment type, so keep the wording.
+  const byDeployment = /\b(?:Global and Data Zone|Regional):/g;
+  let other = byDeployment.test(text);
+  for (const part of text.replace(byDeployment, ',').split(/,|\bor\b|\band\b|(?:Transcription|Translation):/)) {
     const p = part.replace(/\([^)]*\)/g, '').trim();
     if (!p) continue;
     if (isModelId(p)) ids.push(p);
