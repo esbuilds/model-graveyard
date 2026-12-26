@@ -8,28 +8,29 @@
 //   gemini-pro-latest is NOT included: the notes say it was switched to gemini-3-pro-preview.
 // - "Support for Gemini 1.0 Pro Vision removed" (July 12, 2024; deprecated June 12, 2024) covers
 //   gemini-1.0-pro-vision, its -latest alias and gemini-pro-vision (also introduced December 13, 2023).
-import { backticked, expect, parseDate, row, runIfMain, section } from './lib.mjs';
+import { backticked, expect, htmlTables, parseDate, row, runIfMain, section } from './lib.mjs';
 
 const CHANGELOG = 'https://ai.google.dev/gemini-api/docs/changelog.md.txt';
 const DEPRECATIONS = 'https://ai.google.dev/gemini-api/docs/deprecations.md.txt';
 const CL = 'https://ai.google.dev/gemini-api/docs/changelog';
 const DP = 'https://ai.google.dev/gemini-api/docs/deprecations';
 
-/** Text of the release-notes entry under "## <date>  {% id=... %}". */
+/** Text of the release-notes entry under "## <date> {#id}". */
 function notes(md, date) {
-  const m = new RegExp(`^## ${date}\\s+\\{% id="([^"]+)" %\\}`, 'm').exec(md);
+  const m = new RegExp(`^## ${date}\\s+\\{#([^}]+)\\}`, 'm').exec(md);
   if (!m) throw new Error(`page changed: no release notes entry for ${date}`);
   const next = md.indexOf('\n## ', m.index + 4);
   return { id: m[1], text: md.slice(m.index, next < 0 ? undefined : next) };
 }
 
-/** Rows of the markdoc table after a heading: arrays of "* " cells split on "---". */
-function markdocRows(md, heading) {
+/** Rows of the first HTML table after a markdown heading, as arrays of cell text (backticks kept). */
+function tableRows(md, heading) {
   const at = md.indexOf(heading);
   if (at < 0) throw new Error(`page changed: ${heading}`);
-  const end = md.indexOf('{% /table %}', at);
-  const body = md.slice(md.indexOf('{% table %}', at), end);
-  return body.split(/\n\s*---\s*\n/).slice(1).map((b) => b.split('\n').filter((l) => /^\s*\* /.test(l)).map((l) => l.replace(/^\s*\* ?/, '').trim()));
+  const next = md.indexOf('\n#', at + heading.length);
+  const [table] = htmlTables(md.slice(at, next < 0 ? undefined : next));
+  if (!table?.rows.length) throw new Error(`page changed: no table under ${heading}`);
+  return table.rows.map((cells) => cells.map((c) => c.text));
 }
 
 export default async function generate(fetchText) {
@@ -56,7 +57,7 @@ export default async function generate(fetchText) {
 
   // Managed agents: the deprecations page has a "Deprecated agents" table the feed does not read.
   const dep = await fetchText(DEPRECATIONS);
-  for (const cells of markdocRows(dep, '### Deprecated agents')) {
+  for (const cells of tableRows(dep, '### Deprecated agents')) {
     const [agent, , shutdown, replacement] = cells;
     const [id] = backticked(agent);
     const date = parseDate(shutdown);
@@ -69,7 +70,7 @@ export default async function generate(fetchText) {
   // recommended replacement (the notes named gemini-nano-banana-2.1, which came first). Deprecated, no date.
   const oct6 = notes(md, 'October 6, 2026');
   expect(oct6.text, /`gemini-3\.1-flash-image` model is\s+deprecated \(no shutdown date announced\)/, 'gemini-3.1-flash-image deprecation');
-  const nano = markdocRows(dep, '## Nano Banana models').find((c) => backticked(c[0])[0] === 'gemini-3.1-flash-image');
+  const nano = tableRows(dep, '## Nano Banana models').find((c) => backticked(c[0])[0] === 'gemini-3.1-flash-image');
   if (!nano) throw new Error('page changed: gemini-3.1-flash-image row');
   if (parseDate(nano[2] ?? '')) throw new Error('gemini-3.1-flash-image now has a shutdown date: update gemini.mjs');
   entries.push(row({ provider, model_id: 'gemini-3.1-flash-image', shutdown_date: null, deprecation_date: '2026-10-06', replacement_models: backticked(nano[3] ?? ''), url: `${CL}#${oct6.id}` }));

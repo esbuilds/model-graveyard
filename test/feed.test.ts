@@ -146,16 +146,15 @@ describe('overrides', () => {
     url: 'https://docs.fireworks.ai/updates/changelog',
   });
 
-  it('drops upstream rows the provider took back, and corrects moved dates', () => {
-    const feed = normalizeFeed([fireworks('nemotron-3-ultra-nvfp4', '2026-11-07'), fireworks('nemotron-lightning-3p5-30b-a3b', '2026-11-07'), fireworks('gpt-oss-120b', '2026-11-07'), fireworks('kimi-k2p5', '2026-06-26')]);
-    expect(byProvider(feed, 'Fireworks AI', 'accounts/fireworks/models/nemotron-3-ultra-nvfp4')).toBeUndefined();
-    expect(byProvider(feed, 'Fireworks AI', 'accounts/fireworks/models/nemotron-lightning-3p5-30b-a3b')).toBeUndefined();
+  it('drops upstream rows that are not models, and corrects moved dates', () => {
+    const feed = normalizeFeed([{ provider: 'OpenAI', model_id: 'dashboard', shutdown_date: '2026-12-15', url: 'https://platform.openai.com/docs/deprecations' }, fireworks('gpt-oss-120b', '2026-11-07'), fireworks('kimi-k2p5', '2026-06-26')]);
+    expect(byProvider(feed, 'OpenAI', 'dashboard')).toBeUndefined();
     const oss = byProvider(feed, 'Fireworks AI', 'accounts/fireworks/models/gpt-oss-120b');
     expect(oss).toMatchObject({ shutdownDate: '2026-11-20', deprecationDate: '2026-10-19', url: 'https://docs.fireworks.ai/updates/changelog' });
     expect(oss!.replacementNote).toContain('dedicated deployment');
     // Rows without an override are untouched.
     expect(byProvider(feed, 'Fireworks AI', 'accounts/fireworks/models/kimi-k2p5')).toMatchObject({ shutdownDate: '2026-06-26' });
-    expect(checkModel(feed, 'accounts/fireworks/models/nemotron-3-ultra-nvfp4', { today: '2026-12-10' }).status).toBe('not_listed');
+    expect(checkModel(feed, 'dashboard', { today: '2026-12-26' }).status).toBe('not_listed');
   });
 
   it('replaces a replacement and clears a note that described the old one', () => {

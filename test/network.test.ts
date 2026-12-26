@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import snapshot from '../data/snapshot.json';
 import { bundledFeed, feedLine, loadFeed } from '../src/index';
 
+const snapshotDay = snapshot.fetchedAt.slice(0, 10);
 const tmp = () => mkdtempSync(join(tmpdir(), 'mg-net-'));
 const hang: typeof fetch = () => new Promise(() => {});
 const ok: typeof fetch = async () => new Response(JSON.stringify(snapshot.entries), { status: 200 });
@@ -20,7 +21,7 @@ describe('loadFeed on a bad network', () => {
     expect(ms).toBeLessThan(1000);
     expect(value.origin).toBe('bundled');
     expect(value.refresh).toBe('timeout');
-    expect(feedLine(value)).toContain('bundled snapshot from 2026-12-05 (live refresh timed out)');
+    expect(feedLine(value)).toContain(`bundled snapshot from ${snapshotDay} (live refresh timed out)`);
   });
 
   it('waits no longer than 1.5s by default', async () => {
@@ -78,7 +79,7 @@ describe('loadFeed on a bad network', () => {
     const feed = await loadFeed({ cacheDir: tmp(), offline: true, fetch: counting });
     expect(calls).toBe(0);
     expect(feed.refresh).toBe('offline');
-    expect(feedLine(feed)).toContain('bundled snapshot from 2026-12-05 (offline)');
+    expect(feedLine(feed)).toContain(`bundled snapshot from ${snapshotDay} (offline)`);
   });
 
   it('works when the cache directory cannot be created', async () => {
@@ -104,8 +105,10 @@ describe('loadFeed on a bad network', () => {
   });
 
   it('flags data that has gone stale', () => {
-    const now = Date.parse('2027-03-01T00:00:00Z');
+    const day = 86_400_000;
+    const fetched = Date.parse(bundledFeed().fetchedAt);
+    const now = fetched + 85 * day;
     expect(feedLine({ ...bundledFeed(), refresh: 'offline' }, now)).toContain('85 days old, run online to refresh');
-    expect(feedLine(bundledFeed(), Date.parse('2026-12-20T00:00:00Z'))).not.toContain('days old');
+    expect(feedLine(bundledFeed(), fetched + 15 * day)).not.toContain('days old');
   });
 });

@@ -109,21 +109,21 @@ describe('bedrock', () => {
 describe('mistral', () => {
   const md = [
     '## Generalist models',
-    '- [Mistral Large 4](/llms/models/mistral-large-4-0/llms.txt) (v26.10 · `mistral-large-4`, `mistral-large-latest` · 1M context): Big.',
+    '- [Mistral Large 4](/models/mistral-large-4-0.md) (v26.10 · `mistral-large-4`, `mistral-large-latest` · 1M context): Big.',
     '## Deprecated & retired models',
     '',
     '| Model | Version | API | Deprecation | Retirement | Alternative |',
     '| --- | --- | --- | --- | --- | --- |',
-    '| [Codestral](/llms/models/codestral-25-08/llms.txt) | `25.08` | `codestral-2508`, `codestral-latest` | 2026-11-30 | 2026-12-31 | - |',
-    '| [Mistral Large 3](/llms/models/mistral-large-3-25-12/llms.txt) | `25.12` | `mistral-large-2512` | 2026-10-31 | 2027-04-30 | [Mistral Large 4](/llms/models/mistral-large-4-0/llms.txt) |',
-    '| [Mistral Large 1.0](/llms/models/mistral-large-1-0-24-02/llms.txt) | `24.02` | `mistral-large-2402` | 2024-11-30 | 2025-06-16 | [Mistral Large 3](/llms/models/mistral-large-3-25-12/llms.txt) |',
-    '| [Mathstral 7B](/llms/models/mathstral-7b-0-1/llms.txt) | `0.1` | - | - | - | [Mistral Large 4](/llms/models/mistral-large-4-0/llms.txt) |',
+    '| [Codestral](/models/codestral-25-08.md) | `25.08` | `codestral-2508`, `codestral-latest` | 2026-11-30 | 2026-12-31 | - |',
+    '| [Mistral Large 3](/models/mistral-large-3-25-12.md) | `25.12` | `mistral-large-2512` | 2026-10-31 | 2027-04-30 | [Mistral Large 4](/models/mistral-large-4-0.md) |',
+    '| [Mistral Large 1.0](/models/mistral-large-1-0-24-02.md) | `24.02` | `mistral-large-2402` | 2024-11-30 | 2025-06-16 | [Mistral Large 3](/models/mistral-large-3-25-12.md) |',
+    '| [Mathstral 7B](/models/mathstral-7b-0-1.md) | `0.1` | - | - | - | [Mistral Large 4](/models/mistral-large-4-0.md) |',
   ].join('\n');
 
   it('dates pinned names, leaves -latest aliases undated, and maps alternatives to API names', async () => {
     const { default: generate } = await load('mistral.mjs');
     // Pad past the "page changed" floor with distinct rows.
-    const pad = Array.from({ length: 30 }, (_, i) => `| [M${i}](/llms/models/m${i}/llms.txt) | \`1\` | \`m-${i}\` | 2025-01-01 | 2025-02-01 | - |`).join('\n');
+    const pad = Array.from({ length: 30 }, (_, i) => `| [M${i}](/models/m${i}.md) | \`1\` | \`m-${i}\` | 2025-01-01 | 2025-02-01 | - |`).join('\n');
     const out = await generate(fakeFetch({ 'https://docs.mistral.ai/llms/models/llms.txt': `${md}\n${pad}` }));
     const by = (id: string) => out.entries.find((e: { model_id: string }) => e.model_id === id);
     expect(by('codestral-2508')).toMatchObject({ shutdown_date: '2026-12-31', deprecation_date: '2026-11-30', replacement_models: null });
@@ -164,6 +164,48 @@ describe('azure', () => {
     const tts = parseReplacement('Azure Text to speech , MAI-Voice-2.1');
     expect(tts.ids).toEqual(['MAI-Voice-2.1']);
     expect(tts.note).toBe('Azure Text to speech, MAI-Voice-2.1');
+    const split = 'Global and Data Zone: gpt-6-luna (2026-09-22) Regional: gpt-5.1 (2025-11-13)';
+    expect(parseReplacement(split)).toEqual({ ids: ['gpt-6-luna', 'gpt-5.1'], note: split });
     expect(parseReplacement('microsoft--phi-4 (Foundry Managed Compute)').note).toContain('Managed Compute');
+  });
+});
+
+describe('google', () => {
+  const changelog = [
+    '## October 6, 2026 {#10-06-2026}',
+    'The `gemini-3.1-flash-image` model is',
+    '    deprecated (no shutdown date announced).',
+    '## February 18, 2025 {#02-18-2025}',
+    '*   Gemini 1.0 Pro is no longer supported.',
+    '## July 12, 2024 {#07-12-24}',
+    '*   Support for Gemini 1.0 Pro Vision removed from Google AI services and tools.',
+    '## June 12, 2024 {#06-12-204}',
+    '*   Gemini 1.0 Pro Vision deprecated.',
+    '## December 13 2023 {#12-13-23}',
+    '*   gemini-pro: New text model',
+    '*   gemini-pro-vision: New multimodal model',
+  ].join('\n');
+  const tr = (tag: string, cells: string[]) => `<tr>${cells.map((c) => `<${tag}>\n\n${c}\n\n</${tag}>`).join('')}</tr>`;
+  const table = (...rows: string[][]) => `<table>${tr('th', ['Model', 'Release date', 'Shutdown date', 'Recommended replacement'])}${rows.map((r, i) => tr(i ? 'td' : 'th', r)).join('')}</table>`;
+  const pages = (deprecations: string) =>
+    fakeFetch({
+      'https://ai.google.dev/gemini-api/docs/changelog.md.txt': changelog,
+      'https://ai.google.dev/gemini-api/docs/deprecations.md.txt': deprecations,
+    });
+  const nano = `## Nano Banana models {#nano-banana-models}\n\n${table(['`gemini-nano-banana-3`', 'December 8, 2026', 'No shutdown date announced', ''], ['`gemini-3.1-flash-image`', 'May 28, 2026', 'No shutdown date announced', '`gemini-nano-banana-3`'])}\n`;
+
+  it('reads {#id} headings and HTML tables whose first body row is all <th>', async () => {
+    const { default: generate } = await load('gemini.mjs');
+    const agents = `### Deprecated agents {#agents}\n\n${table(['`agent-a`', 'May 1, 2026', 'October 5, 2026', '`agent-b`'])}\n`;
+    const out = await generate(pages(`${nano}\n${agents}`));
+    const by = (id: string) => out.entries.find((e: { model_id: string }) => e.model_id === id);
+    expect(by('gemini-pro')).toMatchObject({ shutdown_date: '2025-02-18', url: 'https://ai.google.dev/gemini-api/docs/changelog#02-18-2025' });
+    expect(by('agent-a')).toMatchObject({ shutdown_date: '2026-10-05', replacement_models: ['agent-b'] });
+    expect(by('gemini-3.1-flash-image')).toMatchObject({ shutdown_date: null, replacement_models: ['gemini-nano-banana-3'] });
+  });
+
+  it('fails when a table is gone, instead of reading the next section', async () => {
+    const { default: generate } = await load('gemini.mjs');
+    await expect(generate(pages(`### Deprecated agents {#agents}\n\nNone.\n\n${nano}`))).rejects.toThrow('no table under ### Deprecated agents');
   });
 });
